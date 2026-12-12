@@ -45,7 +45,7 @@ export const MODULOS = [
     descripcion: "Check-out y check-in con QR, fotos, firma, delivery con PIN y registro de daños.",
     acciones: ["ver", "crear", "editar", "anular"],
     colecciones: ["entregas"],
-    afecta: ["unidades", "historialUnidad+", "reservas", "ordenesTaller+", "garantias", "clientes:historial,score", "productos:stock", "movimientosStock+", "imagenes+", "imagenesPrivadas+", "publico/seguimiento"],
+    afecta: ["unidades", "historialUnidad+", "reservas", "ordenesTaller+", "garantias", "clientes:historial,score", "productos:stock", "movimientosStock+", "imagenes+", "imagenesIndice+", "imagenesPrivadas+", "publico/seguimiento"],
   },
   {
     id: "taller", nombre: "Taller y lavandería", icono: "scissors", grupo: "Operación",
@@ -65,7 +65,7 @@ export const MODULOS = [
     id: "catalogo", nombre: "Prendas", icono: "hanger", grupo: "Inventario",
     descripcion: "Modelos y unidades físicas con QR, medidas, costo, usos, ROI y estado.",
     acciones: ["ver", "crear", "editar", "anular", "exportar"],
-    colecciones: ["modelos", "unidades", "historialUnidad", "imagenes", "publico/catalogo", "publico/fotos"],
+    colecciones: ["modelos", "unidades", "historialUnidad", "imagenes", "imagenesIndice", "imagenesOriginales", "publico/catalogo", "publico/fotos"],
   },
   {
     id: "productos", nombre: "Accesorios y productos", icono: "tag", grupo: "Inventario",
@@ -111,13 +111,21 @@ export const MODULOS = [
     descripcion: "Parámetros de la empresa: permisos, campos obligatorios, tarifas, políticas, textos…",
     acciones: ["ver", "editar"],
     colecciones: ["config", "sucursales"],
-    afecta: ["publico/catalogo+"], // publico/{e}/catalogo/_tienda: encabezado del catálogo web
+    afecta: ["publico/catalogo+", "imagenes+", "imagenesIndice+"], // _tienda: encabezado del catálogo web; logo de la empresa
   },
   {
     id: "usuarios", nombre: "Usuarios", icono: "key", grupo: "Sistema", soloAdmin: true,
     descripcion: "Quién entra al sistema, con qué rol y en qué sucursales.",
     acciones: ["ver", "editar"],
     colecciones: ["usuarios"],
+  },
+  {
+    id: "plataforma", nombre: "Plataforma", icono: "layers", grupo: "Sistema", soloAdmin: true,
+    descripcion: "Ambientes (sandbox y producción), copias de seguridad, integraciones (Gemini, Google Maps, webhooks, puente), imágenes y sesión.",
+    acciones: ["ver", "editar"],
+    colecciones: ["integraciones"],
+    // Reprocesar imágenes (marca de agua, compresión).
+    afecta: ["imagenes", "imagenesIndice+", "imagenesOriginales+"],
   },
   {
     id: "auditoria", nombre: "Auditoría", icono: "shield", grupo: "Sistema",
@@ -193,6 +201,12 @@ export const FORMULARIOS = [
   { id: "ajusteReserva", modulo: "reservas", titulo: "Ajuste de prenda", archivo: "reservas/formulario.js", exporta: "FORM_AJUSTE" },
   { id: "cambioFechaReserva", modulo: "reservas", titulo: "Cambio de fecha de reserva", archivo: "reservas/formulario.js", exporta: "FORM_CAMBIO_FECHA" },
   { id: "cita", modulo: "agenda", titulo: "Cita", archivo: "agenda/formulario.js", exporta: "FORM_CITA" },
+  { id: "configImagenes", modulo: "plataforma", titulo: "Imágenes y marca de agua", archivo: "plataforma/formulario.js", exporta: "FORM_IMAGENES" },
+  { id: "configSesion", modulo: "plataforma", titulo: "Cierre de sesión automático", archivo: "plataforma/formulario.js", exporta: "FORM_SESION" },
+  { id: "configMapas", modulo: "plataforma", titulo: "Google Maps", archivo: "plataforma/formulario.js", exporta: "FORM_MAPAS" },
+  { id: "configIA", modulo: "plataforma", titulo: "Gemini (inteligencia artificial)", archivo: "plataforma/formulario.js", exporta: "FORM_IA" },
+  { id: "integracion", modulo: "plataforma", titulo: "Conector HTTP / Webhook", archivo: "plataforma/formulario.js", exporta: "FORM_INTEGRACION" },
+  { id: "exportarVertice", modulo: "plataforma", titulo: "Enviar ventas a Vértice ERP / Contable", archivo: "plataforma/formulario.js", exporta: "FORM_EXPORTAR_VERTICE" },
 ];
 
 export function todosLosPermisos() {

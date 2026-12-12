@@ -1,7 +1,7 @@
 // Valores por defecto de Vértice Alquiler. Todo lo que está acá se puede cambiar por empresa desde
 // Configuración: lo guardado en empresas/{e}/config/parametros se fusiona encima de PARAMETROS_DEFECTO.
 
-export const APP = { nombre: "Vértice Alquiler", version: "0.1.0", prefijo: "va" };
+export const APP = { nombre: "Vértice Alquiler", version: "0.2.0", prefijo: "va" };
 
 export const IVA_TASA = 10;
 
@@ -230,6 +230,22 @@ export const GENERAL_DEFECTO = {
   auditoria: true,
 };
 
+// ---------- Plataforma ----------
+// Imágenes: se procesan en el navegador (WebP, tamaño máximo, miniatura) y, si la empresa lo elige, llevan marca de agua.
+export const IMAGENES_DEFECTO = {
+  maxLado: 1600, // píxeles del lado mayor de la imagen grande
+  calidad: 0.72, // 0,4 a 0,95 (WebP)
+  ladoMiniatura: 320,
+  marcaAgua: { activa: false, tipo: "texto", texto: "", logoId: "", posicion: "abajo-derecha", opacidad: 0.35, tamano: 6 }, // tamano: % del lado mayor
+  guardarOriginal: false, // guarda además la foto sin marca (privada) para poder reprocesar
+};
+// Cierre de sesión automático.
+export const SESION_DEFECTO = { inactividadMin: 30, avisoSeg: 60, maxHoras: 12 };
+// Google Maps (clave de navegador, restringida por referente HTTP a https://vertice-py.github.io/*).
+export const MAPAS_DEFECTO = { activo: false, clave: "", centro: { lat: -25.2865, lng: -57.647 }, zoom: 13 };
+// Inteligencia artificial (Gemini mediante Firebase AI Logic: sin clave en el navegador).
+export const IA_DEFECTO = { activa: false, modelo: "gemini-2.5-flash", temperatura: 0.4 };
+
 export const PARAMETROS_DEFECTO = {
   general: GENERAL_DEFECTO,
   buffers: BUFFERS_DEFECTO,
@@ -241,6 +257,10 @@ export const PARAMETROS_DEFECTO = {
   numeracion: NUMERACION_DEFECTO,
   transiciones: TRANSICIONES_DEFECTO,
   sifen: SIFEN_DEFECTO,
+  imagenes: IMAGENES_DEFECTO,
+  sesion: SESION_DEFECTO,
+  mapas: MAPAS_DEFECTO,
+  ia: IA_DEFECTO,
   iva: IVA_TASA,
 };
 
