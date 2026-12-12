@@ -339,10 +339,10 @@ async function cargarEmpresa() {
  * Alta de una empresa nueva (sólo el administrador general). En un solo lote auditado:
  * la empresa, la ficha de administrador de quien la crea, los roles por defecto y la sucursal "Casa central".
  */
-async function crearEmpresa(entrada) {
+async function crearEmpresa(entrada, idFijo = "") {
   const r = separarRuc(entrada.ruc || "");
   const datos = { ...entrada, ruc: r.ruc || "", dv: r.ruc ? r.dv : "" };
-  const id = uid();
+  const id = idFijo || uid();
   const email = String(estado.usuario.email || "").toLowerCase();
   const { admin, ...roles } = ROLES_DEFECTO;
   const sucId = uid();
@@ -366,8 +366,44 @@ async function crearEmpresa(entrada) {
 async function pantallaPrimeraEmpresa() {
   const { FORM_EMPRESA } = await import("./modulos/configuracion/general.js");
   const { renderFormulario } = await import("./nucleo/formulario.js");
-  pantallaCentrada(`${marcaHtml()}<h2 class="acceso-h2">Creá tu tienda</h2><p class="acceso-texto">Cargá los datos de la empresa. Después podrás completar sucursales, usuarios, tarifas y políticas en Configuración.</p><div data-form></div><button class="btn btn-primario btn-bloque" id="btn-crear">${icon("check")}<span>Crear empresa</span></button>`);
+  pantallaCentrada(`${marcaHtml()}<h2 class="acceso-h2">Creá tu tienda</h2><p class="acceso-texto">Cargá los datos de la empresa. Después podrás completar sucursales, usuarios, tarifas y políticas en Configuración.</p><div data-form></div><button class="btn btn-primario btn-bloque" id="btn-crear">${icon("check")}<span>Crear empresa</span></button>
+    ${esSandbox && estado.superadmin ? `<div class="acceso-traer"><p class="acceso-pie">¿Querés experimentar con una tienda que ya existe? Traé su ficha desde producción (con el mismo código) y después copiá sus datos en Plataforma → Ambiente.</p><button class="btn btn-secundario btn-bloque" id="btn-traer">${icon("download")}<span>Traer una empresa de producción</span></button><div data-traer></div></div>` : ""}`);
   const api = renderFormulario(raiz.querySelector("[data-form]"), FORM_EMPRESA, ctx, {});
+  // Sandbox vacío: crea la ficha de una empresa de producción con el MISMO id, para que la copia de datos
+  // (Plataforma → Ambiente) la complete en lugar de duplicarla.
+  raiz.querySelector("#btn-traer")?.addEventListener("click", async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    try {
+      const { conectarProduccion } = await import("./modulos/plataforma/ambiente.js");
+      const { remoto } = await conectarProduccion();
+      const empresas = (await remoto.listar("empresas")).filter((x) => !x.anulado);
+      if (!empresas.length) throw new Error("No hay empresas en producción.");
+      const zona = raiz.querySelector("[data-traer]");
+      zona.innerHTML = `<label class="campo"><span>Empresa de producción</span><select data-emp>${empresas.map((x) => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join("")}</select></label><button class="btn btn-primario btn-bloque" data-ok>${icon("check")}<span>Crear en el sandbox</span></button>`;
+      zona.querySelector("[data-ok]").addEventListener("click", async (ev) => {
+        ev.currentTarget.disabled = true;
+        try {
+          const x = empresas.find((y) => y.id === zona.querySelector("[data-emp]").value);
+          const campos = ["nombre", "razonSocial", "telefono", "email", "direccion"];
+          const datos = Object.fromEntries(campos.map((k) => [k, x[k] || ""]));
+          datos.ruc = x.ruc ? `${x.ruc}${x.dv !== undefined && x.dv !== "" && x.dv !== null ? `-${x.dv}` : ""}` : "";
+          await crearEmpresa(datos, x.id);
+          toast("Empresa creada en el sandbox. Ahora copiá sus datos en Plataforma → Ambiente.", "ok", 8000);
+          pintarShell();
+          window.onhashchange = enrutar;
+          history.replaceState(null, "", "#/plataforma");
+          enrutar();
+        } catch (err) {
+          toast(err, "error", 7000);
+          ev.currentTarget.disabled = false;
+        }
+      });
+    } catch (err) {
+      toast(err.message || err, "error", 8000);
+      b.disabled = false;
+    }
+  });
   raiz.querySelector("#btn-crear").addEventListener("click", async (e) => {
     const b = e.currentTarget;
     b.disabled = true;

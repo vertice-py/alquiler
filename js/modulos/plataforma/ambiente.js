@@ -28,7 +28,7 @@ async function version(entorno) {
 
 // Sesión en el proyecto de PRODUCCIÓN (segunda instancia de Firebase con su propio inicio de sesión).
 let prd = null;
-async function conectarProduccion() {
+export async function conectarProduccion() {
   if (prd) return prd;
   if (!configuracionValida(firebaseConfigProduccion)) throw new Error("Falta la configuración de producción en entorno.js.");
   const fb = await iniciarFirebase(firebaseConfigProduccion, "prd");

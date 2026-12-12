@@ -643,3 +643,5 @@ tr.fila-anulada td:last-child, tr.fila-anulada td.acciones { text-decoration: no
 .acceso-correo summary { cursor: pointer; color: var(--texto-2); font-size: 13.5px; }
 .acceso-enlace { display: flex; gap: 8px; margin: 10px 0 6px; }
 .acceso-enlace input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--borde, #ccc); border-radius: 8px; font: inherit; }
+
+.acceso-traer { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borde, #ddd); display: grid; gap: 10px; }
