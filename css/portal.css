@@ -128,3 +128,13 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
   .p-hero.con-portada h1::after { margin: 12px auto 0; }
   .p-portada { max-height: 340px; }
 }
+
+/* Galería de la tienda */
+.p-galeria-tienda { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 0 0 22px; }
+.p-foto-tienda { padding: 0; border: 0; background: var(--superficie-2); border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; cursor: zoom-in; }
+.p-foto-tienda img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; display: block; }
+.p-foto-tienda:hover img { transform: scale(1.04); }
+.p-visor { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 92vh; }
+.p-visor::backdrop { background: rgba(0,0,0,.82); }
+.p-visor img { max-width: 94vw; max-height: 92vh; display: block; border-radius: 8px; }
+.p-visor button { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.6); color: #fff; border: 0; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; }

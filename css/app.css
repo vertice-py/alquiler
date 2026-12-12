@@ -439,3 +439,14 @@ button.tablero-item:hover, button.tablero-item:focus-visible { background: var(-
 .panel-ia-form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--borde); }
 .panel-ia-form textarea { flex: 1; resize: vertical; }
 @media (max-width: 860px) { .plataforma-dos { grid-template-columns: 1fr; } .vista-marca { position: static; } }
+
+/* Respuestas rápidas de WhatsApp */
+.respuestas-lista { display: grid; gap: 12px; margin: 8px 0 12px; }
+.respuesta-item { border: 1px solid var(--borde); border-radius: 10px; padding: 12px; background: var(--superficie-2, transparent); }
+.respuesta-item p { margin: 6px 0 8px; white-space: normal; color: var(--texto-2); }
+.respuesta-item .vista-previa { font-size: 13px; }
+.respuesta-item .fila-botones { display: flex; gap: 8px; align-items: center; }
+
+/* Galería del catálogo web en Configuración */
+.config-galeria h4 { margin: 14px 0 4px; }
+.galeria-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
