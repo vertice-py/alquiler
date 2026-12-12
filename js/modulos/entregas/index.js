@@ -55,7 +55,7 @@ async function imprimirComprobante(ctx, e) {
 export default {
   async montar(cont, ctx) {
     let fecha = ctx.parametrosRuta?.fecha || hoyISO();
-    cont.innerHTML = `${encabezado("Entregas y devoluciones", "Retiros y devoluciones del día con checklist por QR, fotos, firma y delivery con PIN.", `<input type="date" class="input-fecha" data-fecha value="${esc(fecha)}" title="Día que querés ver. Por defecto, hoy.">${boton("Escanear prenda", { icono: "scan", accion: "escanear", titulo: "Escaneá una prenda para abrir su entrega o devolución." })}`)}
+    cont.innerHTML = `${encabezado("Entregas y devoluciones", "Retiros y devoluciones del día con checklist por QR, fotos, firma y delivery con PIN.", `<input type="date" class="input-fecha" data-fecha value="${esc(fecha)}" title="Día que querés ver. Por defecto, hoy.">${boton("Ruta del día", { icono: "truck", accion: "ruta", titulo: "Mapa con las entregas y retiros por delivery de este día y el recorrido para el chofer en Google Maps." })}${boton("Escanear prenda", { icono: "scan", accion: "escanear", titulo: "Escaneá una prenda para abrir su entrega o devolución." })}`)}
       <div data-kpis></div>
       <div class="tablero-columnas">
         <section class="card"><h3>${icon("truck")} Para entregar</h3><div data-entregar>${cargando()}</div></section>
@@ -64,6 +64,7 @@ export default {
       </div>
       <section class="card"><h3>${icon("list")} Últimos movimientos</h3><div data-historial>${cargando()}</div></section>`;
 
+    let paradasDelDia = [];
     const cargar = async () => {
       const [reservas, entregas] = await Promise.all([
         ctx.db.listar(ruta(ctx, "reservas"), { fresco: true }).catch(() => []),
@@ -75,6 +76,13 @@ export default {
       const enCalle = vivas.filter((r) => r.estado === "retirada");
       const camino = entregas.filter((e) => !e.anulado && e.tipo === "salida" && e.estado === "en_camino");
       const atrasadas = recibir.filter((r) => r.fechas.devolucion < hoyISO());
+      // Paradas del delivery para la "Ruta del día": entregas a domicilio de esta fecha y retiros de devoluciones.
+      const esDel = (r) => r.entrega?.modo === "delivery";
+      paradasDelDia = [
+        ...entregar.filter((r) => esDel(r) && r.fechas.retiro === fecha).map((r) => ({ titulo: `Entregar ${r.numero || ""}`, detalle: r.clienteNombre || "", direccion: r.entrega?.direccion || "", lat: r.entrega?.lat, lng: r.entrega?.lng })),
+        ...camino.map((e) => ({ titulo: `En camino ${e.numero || ""}`, detalle: e.clienteNombre || "", direccion: e.direccion || "", lat: e.lat, lng: e.lng })),
+        ...recibir.filter((r) => esDel(r) && r.fechas.devolucion === fecha).map((r) => ({ titulo: `Retirar ${r.numero || ""}`, detalle: r.clienteNombre || "", direccion: r.entrega?.direccion || "", lat: r.entrega?.lat, lng: r.entrega?.lng })),
+      ];
       cont.querySelector("[data-kpis]").innerHTML = kpis([
         { titulo: "Para entregar", valor: String(entregar.length), icono: "truck", tono: "info" },
         { titulo: "Para recibir", valor: String(recibir.length), icono: "undo", tono: "info" },
@@ -122,6 +130,15 @@ export default {
     };
 
     cont.querySelector("[data-fecha]").addEventListener("change", (e) => { fecha = e.target.value || hoyISO(); cargar(); });
+    cont.querySelector('[data-accion="ruta"]').addEventListener("click", async () => {
+      const { abrirModal } = await import("../../nucleo/ui.js");
+      const { mapaParadas } = await import("../../nucleo/mapas.js");
+      const div = document.createElement("div");
+      abrirModal({ titulo: `Ruta del día · ${fmtFecha(fecha)}`, ancho: "lg", contenido: div });
+      if (!paradasDelDia.length) { div.innerHTML = estadoVacio("Sin delivery", "No hay entregas ni retiros a domicilio para este día."); return; }
+      const s = ctx.sucursal || {};
+      await mapaParadas(div, ctx, paradasDelDia, { origen: s.direccion || s.direccionLat ? { direccion: s.direccion || "", lat: s.direccionLat, lng: s.direccionLng } : null });
+    });
     cont.querySelector('[data-accion="escanear"]').addEventListener("click", async () => {
       const codigo = await escanearCodigo({ titulo: "Escanear prenda" });
       if (!codigo) return;

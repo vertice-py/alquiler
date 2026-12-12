@@ -13,6 +13,7 @@ import { abrirModal, icon, toast, insignia, cargando } from "../../nucleo/ui.js"
 import { esc, fmtGs, fmtFecha, hoyISO } from "../../nucleo/utils.js";
 import { siguienteNumero } from "../../nucleo/numeracion.js";
 import { enlaceWhatsApp } from "../../nucleo/whatsapp.js";
+import { dispararEvento } from "../plataforma/eventos.js";
 
 const ahoraLocal = () => {
   const d = new Date();
@@ -130,6 +131,7 @@ export async function abrirDevolucion(ctx, reservaId, alTerminar) {
           const unidadesFaltantes = items.filter((i) => i.tipo === "unidad" && i.estado === "faltante").length;
           if (cliente) ops.push(opActualizarHistorial(ctx, cliente, { atrasos: dias > 0 ? 1 : 0, diasAtraso: dias, danos: totales.totalDanos > 0 ? 1 : 0, noDevoluciones: unidadesFaltantes ? 1 : 0 }));
           await ctx.db.escribir(ops, { modulo: "entregas", accion: "devolución de prendas", resumen: `${numero} · ${reserva.numero || ""} · cargos ${fmtGs(totales.total)}` });
+          dispararEvento(ctx, "entrega.devolucion", { numero, reserva: reserva.numero || "", clienteNombre: reserva.clienteNombre || "", diasAtraso: dias, cargos: totales.total, danos: totales.totalDanos, ordenesTaller: ordenes.length });
           toast(`Devolución registrada (${numero}). ${ordenes.length} orden(es) de taller abiertas.`);
           alTerminar?.();
           // Cascada de conflictos: prendas dañadas, perdidas o devueltas tarde.

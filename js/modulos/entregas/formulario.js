@@ -22,7 +22,7 @@ export const FORM_ENTREGA = definirFormulario({
       ayuda: "Nombre de la persona que retira, si no es la clienta titular.\n\nEjemplo: María López (hermana). Dejalo vacío si retira la titular." },
     { id: "retiraCi", etiqueta: "C.I. de quien retira", tipo: "ci", ancho: 2, visible: (v) => !esDelivery(v) && Boolean(v.retiraNombre),
       ayuda: "Cédula de la persona autorizada que retira. Pedí ver el documento original." },
-    { id: "direccion", etiqueta: "Dirección de entrega", tipo: "texto", ancho: "full", maxlength: 200, visible: esDelivery, obligatorioDefecto: true,
+    { id: "direccion", etiqueta: "Dirección de entrega", tipo: "ubicacion", ancho: "full", maxlength: 200, visible: esDelivery, obligatorioDefecto: true,
       ayuda: "Dirección completa donde el chofer entrega.\n\nEjemplo: Av. España 1234 c/ Brasil, Asunción. Referencia: portón negro." },
     { id: "choferNombre", etiqueta: "Chofer", tipo: "texto", ancho: 2, maxlength: 80, visible: esDelivery, obligatorioDefecto: true,
       ayuda: "Nombre del chofer (propio, Bolt, Uber, MUV, moto delivery…).\n\nEjemplo: Juan Benítez (Bolt)." },

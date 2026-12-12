@@ -12,6 +12,7 @@ import { esc, fmtGs, fmtFecha, hoyISO } from "../../nucleo/utils.js";
 import { guardarImagen } from "../../nucleo/imagen.js";
 import { siguienteNumero } from "../../nucleo/numeracion.js";
 import { enlacePlantilla } from "../../nucleo/whatsapp.js";
+import { dispararEvento } from "../plataforma/eventos.js";
 
 const nombreCliente = (r) => r.clienteNombre || "(sin nombre)";
 
@@ -45,7 +46,7 @@ export async function abrirSalida(ctx, reservaId, alTerminar) {
     <p class="pista-ayuda">${icon("info")}<span>Antes de entregar: imprimí y hacé firmar el contrato y el pagaré (desde la reserva). Doble clic (o F1) en un campo para ver qué cargar.</span></p>`;
 
   const lista = checklist(cont.querySelector("[data-check]"), items);
-  const form = renderFormulario(cont.querySelector("[data-form]"), FORM_ENTREGA, ctx, { modo: reserva.entrega?.modo || "tienda", direccion: reserva.entrega?.direccion || "" }, {
+  const form = renderFormulario(cont.querySelector("[data-form]"), FORM_ENTREGA, ctx, { modo: reserva.entrega?.modo || "tienda", direccion: reserva.entrega?.direccion || "", direccionLat: reserva.entrega?.lat ?? null, direccionLng: reserva.entrega?.lng ?? null }, {
     alCambiar: (_, v) => pintarPin(v),
   });
   const firma = panelFirma(cont.querySelector("[data-firma]"), { etiqueta: "Firma de quien recibe" });
@@ -89,7 +90,7 @@ export async function abrirSalida(ctx, reservaId, alTerminar) {
           const entrega = {
             numero, reservaId: reserva.id, reservaNumero: reserva.numero || "", clienteId: reserva.clienteId || "", clienteNombre: nombreCliente(reserva),
             tipo: "salida", fecha: ahora, modo: v.modo, sucursalId: ctx.sucursal?.id || "",
-            retiraNombre: v.retiraNombre || "", retiraCi: v.retiraCi || "", direccion: v.direccion || "",
+            retiraNombre: v.retiraNombre || "", retiraCi: v.retiraCi || "", direccion: v.direccion || "", lat: v.direccionLat ?? null, lng: v.direccionLng ?? null,
             chofer: delivery ? { nombre: v.choferNombre || "", chapa: v.choferChapa || "", telefono: v.choferTelefono || "", fotoId: v.choferFotoId || "" } : null,
             pinVerificado: !delivery, estado: delivery ? "en_camino" : "entregada",
             items: items.map(({ tipo, unidadId, productoId, codigo, descripcion, cantidad, escaneado }) => ({ tipo, unidadId: unidadId || "", productoId: productoId || "", codigo, descripcion, cantidad, escaneado })),
@@ -104,7 +105,7 @@ export async function abrirSalida(ctx, reservaId, alTerminar) {
           }
           const cache = {};
           for (const it of items.filter((i) => i.tipo === "producto" && i.productoId)) ops.push(...(await opsStock(ctx, it.productoId, -(Number(it.cantidad) || 1), "salidaAlquiler", { tipo: "entrega", numero, reservaId: reserva.id }, cache)));
-          ops.push({ ruta: ruta(ctx, "reservas"), id: reserva.id, doc: { estado: "retirada", retiradaEn: ahora, entrega: { ...(reserva.entrega || {}), modo: v.modo, direccion: v.direccion || "", pin: delivery ? pin : "", entregaSalida: numero } } });
+          ops.push({ ruta: ruta(ctx, "reservas"), id: reserva.id, doc: { estado: "retirada", retiradaEn: ahora, entrega: { ...(reserva.entrega || {}), modo: v.modo, direccion: v.direccion || "", lat: v.direccionLat ?? null, lng: v.direccionLng ?? null, pin: delivery ? pin : "", entregaSalida: numero } } });
           if (reserva.seguimientoId) ops.push({ ruta: ctx.rutaPublica("seguimiento"), id: reserva.seguimientoId, doc: { estado: "retirada", estadoNombre: ESTADOS_RESERVA.retirada.nombre, actualizado: hoyISO() } });
           // Seña con política "facturar al retiro": si quedó sin factura, se factura ahora, en el mismo lote.
           let avisoFactura = "";
@@ -120,6 +121,7 @@ export async function abrirSalida(ctx, reservaId, alTerminar) {
             }
           }
           await ctx.db.escribir(ops, { modulo: "entregas", accion: delivery ? "despacho por delivery" : "entrega de prendas", resumen: `${numero} · ${reserva.numero || ""} · ${resumenItems(items)}` });
+          dispararEvento(ctx, "entrega.salida", { numero, reserva: reserva.numero || "", clienteNombre: reserva.clienteNombre || "", modo: delivery ? "delivery" : "tienda", direccion: delivery ? v.direccion || "" : "", lat: delivery ? v.direccionLat ?? null : null, lng: delivery ? v.direccionLng ?? null : null, devolucion: reserva.fechas?.devolucion || "" });
           toast((delivery ? `Despachado (${numero}). Confirmá con el PIN cuando el chofer entregue.` : `Entregado (${numero}).`) + avisoFactura);
           alTerminar?.();
         },
