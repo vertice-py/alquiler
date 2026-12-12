@@ -62,11 +62,11 @@ function htmlControl(ctx, def, c, v, valores, soloLectura) {
   const id = `f_${def.id}_${c.id}`;
   const ro = soloLectura || c.soloLectura;
   const comunes = `name="${esc(c.id)}" id="${esc(id)}" ${ro ? "readonly" : ""} ${c.placeholder ? `placeholder="${esc(c.placeholder)}"` : ""}`;
-  const valor = v ?? c.defecto ?? "";
+  const valor = v ?? (typeof c.defecto === "function" ? c.defecto(ctx) : c.defecto) ?? "";
   switch (c.tipo) {
     case "seleccion": {
       const ops = typeof c.opciones === "function" ? c.opciones(ctx, valores) : c.opciones || [];
-      return `<select ${comunes} ${ro ? "disabled" : ""}>${opciones(ops, valor, { vacio: c.vacio ?? "—" })}</select>`;
+      return `<select ${comunes} ${ro ? "disabled" : ""}>${opciones(ops, valor, { vacio: c.vacio === false ? null : c.vacio ?? "—" })}</select>`;
     }
     case "casilla":
       return `<label class="switch"><input type="checkbox" name="${esc(c.id)}" id="${esc(id)}" ${valor ? "checked" : ""} ${ro ? "disabled" : ""}><span class="switch-pista"></span><span class="switch-texto">${esc(c.textoCasilla || c.etiqueta)}</span></label>`;
