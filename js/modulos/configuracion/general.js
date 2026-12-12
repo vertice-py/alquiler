@@ -51,6 +51,10 @@ export async function publicarTienda(ctx, g) {
     whatsapp: String(g.whatsappTienda || "").replace(/[^\d+]/g, "").slice(0, 20),
     direccion: String(e.direccion || "").slice(0, 160),
     ciudad: String(g.ciudad || "").slice(0, 60),
+    // Ubicación del local (dato público) para el «Cómo llegar» del catálogo web: la de la sucursal elegida, si se ubicó en el mapa.
+    lat: Number.isFinite(Number(ctx.sucursal?.direccionLat)) && ctx.sucursal?.direccionLat !== null ? Number(ctx.sucursal.direccionLat) : null,
+    lng: Number.isFinite(Number(ctx.sucursal?.direccionLng)) && ctx.sucursal?.direccionLng !== null ? Number(ctx.sucursal.direccionLng) : null,
+    direccionLocal: String(ctx.sucursal?.direccion || "").slice(0, 160),
     activo: Boolean(g.portalActivo),
     actualizado: new Date().toISOString().slice(0, 10),
   };
