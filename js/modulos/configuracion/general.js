@@ -2,6 +2,7 @@ import { definirFormulario, renderFormulario } from "../../nucleo/formulario.js"
 import { selectorImagen } from "../../nucleo/imagen.js";
 import { separarRuc, esc } from "../../nucleo/utils.js";
 import { icon, toast } from "../../nucleo/ui.js";
+import { RUBROS } from "../../config.js";
 
 export const FORM_EMPRESA = definirFormulario({
   id: "empresa",
@@ -23,6 +24,7 @@ export const FORM_GENERAL = definirFormulario({
   modulo: "configuracion",
   campos: [
     { tipo: "titulo", etiqueta: "Atención" },
+    { id: "rubro", etiqueta: "Rubro de la tienda", tipo: "seleccion", obligatorioBase: true, vacio: false, ancho: 2, opciones: RUBROS.map((r) => ({ value: r.value, label: r.label })), ayuda: "Qué ofrece la tienda. Ajusta los tipos de prenda al cargar modelos, las medidas que se proponen (vestido o traje), los textos del catálogo web y lo que sabe el asistente.\n\n• Vestidos: fiesta, novias, quinceañeras, madrinas.\n• Trajes de caballero.\n• Vestidos y trajes: todo." },
     { id: "ciudad", etiqueta: "Ciudad", tipo: "texto", obligatorioBase: true, ayuda: "Ciudad que figura en el encabezado de contratos y pagarés (\"En Asunción, a …\") y la jurisdicción del pagaré." },
     { id: "whatsappTienda", etiqueta: "WhatsApp de la tienda", tipo: "telefono", ayuda: "Número al que escriben las clientas desde el catálogo web.\n\nEjemplo: 0981 123 456 (el sistema agrega el 595)." },
     { id: "probadores", etiqueta: "Probadores", tipo: "numero", min: 1, max: 20, obligatorioBase: true, ayuda: "Cuántas pruebas se pueden atender a la misma hora. La agenda no deja reservar más citas simultáneas que este número." },
@@ -109,6 +111,7 @@ export async function publicarTienda(ctx, g) {
     logoFoto: logo.id,
     portadaFoto: portada.id,
     galeria: galeria.map((x) => x.id).filter(Boolean),
+    rubro: RUBROS.some((r) => r.value === g.rubro) ? g.rubro : "ambos",
     mapsUrl: enlaceMapsTienda(g.mapsUrl),
     nombre: String(e.nombre || "").slice(0, 80),
     titulo: String(g.portalTitulo || "").slice(0, 120),
