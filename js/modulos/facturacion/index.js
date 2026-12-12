@@ -12,6 +12,7 @@ import { tablaEditable } from "../../nucleo/tablaEditable.js";
 import { configSifen } from "../../nucleo/sifen.js";
 import { encabezado, boton, renderTabla, insignia, abrirModal, toast, cargando, pedirMotivo, confirmar, icon, kpis, estadoVacio } from "../../nucleo/ui.js";
 import { esc, fmtGs, fmtFecha, hoyISO, toCSV, descargarCSV } from "../../nucleo/utils.js";
+import { dispararEvento } from "../plataforma/eventos.js";
 
 const ins = (sifen) => {
   const e = ESTADOS_SIFEN[sifen?.estado || "no_aplica"] || ESTADOS_SIFEN.no_aplica;
@@ -171,6 +172,7 @@ export default {
 
     async function guardarYMostrar(ops, factura, meta) {
       await ctx.db.escribir(ops, { modulo: "facturacion", ...meta });
+      dispararEvento(ctx, "factura.emitida", { numero: factura.numero, fecha: factura.fecha || "", razonSocial: factura.razonSocial || "", total: factura.totales?.total ?? factura.total ?? null, iva10: factura.totales?.iva10 ?? null, origen: "facturacion" });
       toast(`Factura ${factura.numero} emitida.`);
       await recargar();
       if (sifenActivo) {
