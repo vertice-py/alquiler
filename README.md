@@ -1,0 +1,103 @@
+# Vértice Alquiler
+
+Sistema web para tiendas de **alquiler y venta de vestidos de fiesta, novias, quinceañeras y trajes de caballero** en Paraguay.
+
+- Aplicación: `https://vertice-py.github.io/alquiler/` (empleados, con usuario de Google).
+- Catálogo público para clientas: `https://vertice-py.github.io/alquiler/portal.html` (sin usuario).
+- Manual de uso para el personal: [MANUAL.md](MANUAL.md). Además, en cada formulario se puede hacer **doble clic (o F1) sobre un campo** para ver qué cargar.
+
+## Qué hace
+
+| Área | Módulos |
+|---|---|
+| Operación | Tablero del día, Reservas (con disponibilidad, días de colchón y exclusividad por evento), Agenda de pruebas, Entregas y devoluciones (QR, fotos, firma, delivery con PIN), Taller y lavandería, Pedidos web |
+| Inventario | Prendas: modelos y unidades físicas con QR, estados, usos y ROI; trajes armados por piezas. Accesorios y productos con stock y kits |
+| Clientes | Fichas con cédula (fotos), WhatsApp, medidas, historial, score y lista negra |
+| Dinero | Caja (señas, saldos, garantías como pasivo, multas, daños, cierre de caja), Facturación (timbrado o SIFEN por el puente), Ventas |
+| Análisis | Reportes: ocupación y fines de semana, ROI, rotación, mantenimiento por ciclo, retención de garantías, atrasos, cuentas por cobrar, ingresos por tipo y temporada, ranking de modelos, Libro IVA ventas |
+| Sistema | Configuración (permisos por rol, campos obligatorios por formulario, numeraciones y timbrados, tarifas, colchones, penalidades, políticas, textos de contrato y pagaré, plantillas de WhatsApp, estados, SIFEN), Usuarios, Auditoría |
+
+Reglas fiscales que aplica:
+- Alquiler y venta con **IVA 10 % incluido** (IVA = total / 11).
+- La **garantía no se factura**: se entrega un recibo interno y queda como dinero en custodia hasta devolverla o aplicarla a un daño (el cargo por daño sí se factura).
+- **Seña**: por defecto se factura al cobrarla y el saldo al retiro. Se puede cambiar a "facturar la seña junto con el saldo al retiro" (Configuración → Políticas).
+- Una factura aprobada por SIFEN no se anula: se cancela en SIFEN dentro de las 48 horas o se hace una nota de crédito.
+
+## Tecnología
+
+- HTML + JavaScript en módulos ES, sin compilación ni dependencias de npm en el navegador.
+- Firebase Authentication (Google) y Cloud Firestore (plan Spark, sin Cloud Functions ni Storage). Las imágenes se guardan comprimidas en Firestore.
+- Publicación en GitHub Pages.
+- **Modo local** para probar sin Firebase: los datos quedan sólo en ese navegador (`localStorage`, clave `va:datos`).
+
+## Estructura
+
+```
+index.html            aplicación interna        portal.html   catálogo público
+css/                  base.css, app.css, portal.css
+js/app.js             sesión, empresa y sucursal, menú, rutas
+js/modulos.js         registro de módulos, permisos, colecciones y formularios (de acá salen las reglas)
+js/config.js          valores por defecto de todos los parámetros
+js/nucleo/            base de datos auditada, formularios con ayuda, permisos, numeración, QR, WhatsApp, SIFEN, impresión
+js/modulos/<módulo>/  index.js (pantalla) · formulario.js (campos con ayuda) · servicio.js (reglas de negocio) · otros
+js/portal/            catálogo público
+herramientas/         generar-reglas.mjs, pruebas-reglas.mjs, pruebas-facturacion.mjs, sifen-puente/
+ARQUITECTURA.md · CONVENCIONES.md · MODELO.md   documentación técnica para programar
+```
+
+## Puesta en marcha
+
+1. **Firebase** (proyecto `vertice-alquiler`): Authentication con Google habilitado y el dominio `vertice-py.github.io` autorizado; Firestore en modo producción.
+2. Copiá la configuración web del proyecto en `js/nucleo/firebase-config.js`.
+3. Reglas de seguridad:
+   ```
+   node herramientas/generar-reglas.mjs
+   ```
+   genera `firestore.rules` desde `js/modulos.js`. En el repositorio el administrador inicial figura como `tu_correo@gmail.com`: antes de publicar las reglas en la consola de Firebase reemplazalo por el correo real (no lo subas al repositorio público).
+4. Publicá en GitHub Pages (rama `main`, carpeta raíz).
+5. Ingresá con el correo administrador, creá la empresa y completá **Configuración**: sucursales, numeración y timbrado, tarifas, políticas, textos del contrato y del pagaré, y usuarios.
+
+### Pruebas
+
+```
+node herramientas/pruebas-facturacion.mjs     # IVA, seña/saldo, notas de crédito, CDC, ventas, tablero y reportes (15)
+node herramientas/pruebas-modulos-c.mjs       # entregas, atrasos, daños, PIN, taller, garantías y cierre de caja (35)
+node herramientas/pruebas-reservas.mjs        # buffers, superposición, exclusividad por evento, totales, reemplazos (29)
+node herramientas/pruebas-catalogo.mjs        # estados de prenda, ROI, temporadas, stock y kits
+node herramientas/pruebas-reglas.mjs          # reglas de Firestore en el emulador (81 casos; ver el encabezado del archivo)
+```
+
+En modo local, `localStorage["va:traza"]` guarda qué colecciones escribió cada módulo durante la prueba: sirve para comparar con el campo `afecta` de `js/modulos.js`. Con `sessionStorage["va:sinImprimir"]` las impresiones se guardan en `window.__impresiones` en vez de abrir el diálogo (pruebas automáticas).
+```
+
+### Proyecto Firebase
+
+`js/nucleo/firebase-config.js` y `.firebaserc` apuntan al proyecto `vertice-alquiler` (la configuración web no es secreta: la seguridad está en las reglas). Las reglas con el correo real del administrador se generan con `node herramientas/generar-reglas.mjs <correo>` (crea `reglas-consola.rules`, ignorado por git) y se pegan en la consola de Firebase.
+
+## Facturación electrónica (SIFEN)
+
+Emitir documentos electrónicos exige el certificado digital de la empresa (archivo .p12 y conexión con certificado de cliente), que no puede estar en un navegador. Por eso se usa el **puente SIFEN** (`herramientas/sifen-puente`), un pequeño servidor Node que corre en una PC de la tienda, guarda el certificado y firma y envía los documentos. Ver `herramientas/sifen-puente/LEEME.md`.
+
+- Configuración → SIFEN: modo "puente", dirección del puente (por defecto `http://localhost:8787`), ambiente de pruebas o producción, actividad económica y datos del establecimiento.
+- Al emitir, el sistema guarda **antes de enviar** el CDC calculado y el documento exacto, con estado "enviando". Si el navegador se cierra o se corta la conexión, el botón **Consultar SIFEN** pregunta por ese CDC y deja la factura aprobada o pendiente para reenviar el mismo documento. Así nunca queda una factura aprobada en SIFEN que el sistema no conozca.
+- Sin puente, se factura con timbrado preimpreso o de autoimpresor (numeración y vigencia en Configuración → Numeración).
+
+## Seguridad
+
+- Lo que se publica para el catálogo web (`publico/{e}/catalogo`, `fotos`, `seguimiento`) no lleva correos del personal ni datos de clientas: sólo el id del registro de auditoría, que guarda quién y cuándo.
+
+- **Acceso**: sólo entran correos dados de alta en `empresas/{e}/usuarios/{correo}` con un rol activo. Cada rol tiene permisos por acción (ver, cargar, modificar, anular, autorizar, exportar) y módulo, que las **reglas de Firestore** verifican en el servidor: ocultar un botón no es la única barrera.
+- **Auditoría inborrable**: cada escritura va en un mismo lote con su registro en `auditoria` (quién, cuándo con hora del servidor, qué documento, antes y después). Las reglas exigen ese registro y no permiten modificarlo ni borrarlo. Los datos de negocio no se borran: se anulan con motivo.
+  - Límite conocido: el contenido "antes/después" lo arma el navegador; las reglas garantizan quién, cuándo y qué documento.
+- **Datos personales**: cédulas, fotos de cédula, medidas y firmas sólo las ve quien tiene permiso sobre Clientas. Las fotos de cédula van a una colección privada.
+- **Catálogo público**: lee sólo una copia sin datos de personas (`publico/{e}/catalogo`) y sólo puede **crear** pedidos con campos y largos fijos (`publico/{e}/solicitudes`), sin leerlos.
+- **Navegador**: política de seguridad de contenido (CSP) estricta, sin scripts externos salvo Firebase, y todo texto de la base se escapa antes de mostrarse.
+- La clave del puente SIFEN se guarda aparte (`empresas/{e}/secretos/sifen`) y sólo la leen los roles que facturan.
+
+## Limitaciones de la versión actual
+
+- No hay pagos en línea en el catálogo público: la clienta pide cita o pre-reserva y la tienda confirma.
+- WhatsApp se usa con enlaces `wa.me` (la persona revisa y envía el mensaje); no hay envío automático ni recordatorios programados.
+- Los porcentajes, tasas y textos legales por defecto son de referencia: revisalos con tu contador y tu abogado.
+- Sin Cloud Functions, los reportes se calculan en el navegador leyendo las colecciones; con muchos años de datos conviene filtrar por período.
+- En modo local los datos no se comparten entre computadoras.
