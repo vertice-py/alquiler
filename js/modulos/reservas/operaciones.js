@@ -5,6 +5,7 @@ import { uid, hoyISO } from "../../nucleo/utils.js";
 import { siguienteNumero } from "../../nucleo/numeracion.js";
 import { opCambiarEstadoUnidad } from "../catalogo/servicio.js";
 import { opActualizarHistorial, impedimentosParaReservar, nombreCompleto } from "../clientes/servicio.js";
+import { dispararEvento } from "../plataforma/eventos.js";
 import {
   calcularBloqueo, disponible, conflictoExclusividad, normalizarEvento, calcularTotales, planPruebas,
   codigoSeguimiento, idSeguimiento, datosSeguimiento, bloqueosPublicos, puedeCambiarFecha, calcularCancelacion,
@@ -176,6 +177,7 @@ export async function guardarReserva(ctx, reservaIn, { confirmar = false, autori
     }
   }
   await ctx.db.escribir(ops, META(primeraConfirmacion ? "confirmación de reserva" : previa ? "modificación de reserva" : "presupuesto de reserva", `${reserva.numero} · ${reserva.clienteNombre} · ${reserva.evento?.nombre || reserva.fechas.evento}`));
+  if (primeraConfirmacion) dispararEvento(ctx, "reserva.confirmada", { id: reserva.id, numero: reserva.numero, clienteNombre: reserva.clienteNombre, evento: reserva.evento?.nombre || "", fechaEvento: reserva.fechas?.evento || "", retiro: reserva.fechas?.retiro || "", devolucion: reserva.fechas?.devolucion || "", total: reserva.totales?.total ?? null, sena: reserva.totales?.sena ?? null, entrega: reserva.entrega?.modo || "tienda" });
   return reserva.id;
 }
 

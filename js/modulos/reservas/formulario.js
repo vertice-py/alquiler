@@ -41,7 +41,7 @@ export const FORM_RESERVA = definirFormulario({
     { id: "fechaDevolucion", etiqueta: "Devolución", tipo: "fecha", obligatorioDefecto: true, validar: despuesDe("fechaEvento", "la fecha del evento"), ayuda: "Día límite para devolver. Después de esta fecha corre la multa por atraso (Configuración → Penalidades).\n\nSi entre retiro y devolución hay más días de los incluidos en la tarifa, se suma el recargo por día extra." },
     { tipo: "titulo", etiqueta: "Entrega" },
     { id: "entregaModo", etiqueta: "Forma de entrega", tipo: "seleccion", defecto: "tienda", opciones: [{ value: "tienda", label: "Retira en la tienda" }, { value: "delivery", label: "Delivery (chofer)" }], ayuda: "Delivery: al entregar, el chofer tiene que decir el PIN de 6 dígitos que se le manda a la clienta por WhatsApp. Sin PIN no se entrega." },
-    { id: "direccionEntrega", etiqueta: "Dirección de entrega", tipo: "texto", ancho: 3, maxlength: 200, visible: (v) => v.entregaModo === "delivery", ayuda: "Dirección completa y referencia para el chofer.\n\nEjemplo: Mcal. López 1234 c/ Brasilia, portón verde" },
+    { id: "direccionEntrega", etiqueta: "Dirección de entrega", tipo: "ubicacion", ancho: 3, maxlength: 200, visible: (v) => v.entregaModo === "delivery", ayuda: "Dirección completa y referencia para el chofer.\n\nEjemplo: Mcal. López 1234 c/ Brasilia, portón verde" },
     { tipo: "titulo", etiqueta: "Precio" },
     { id: "extras", etiqueta: "Extras", tipo: "dinero", ayuda: "Cargos adicionales: arreglos especiales, delivery, accesorios fuera del kit.\n\nSe suman al total del alquiler." },
     { id: "descuento", etiqueta: "Descuento", tipo: "dinero", ayuda: "Descuento en guaraníes sobre el total. Indicá el motivo." },

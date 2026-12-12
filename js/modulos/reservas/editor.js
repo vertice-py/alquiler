@@ -22,7 +22,7 @@ function valoresDesdeReserva(r) {
     clienteId: r.clienteId, clienteIdTexto: r.clienteNombre || "", tipo: r.tipo || "alquiler",
     eventoNombre: r.evento?.nombre || "", eventoInstitucion: r.evento?.institucion || "", eventoTipo: r.evento?.tipo || "", eventoLugar: r.evento?.lugar || "",
     fechaEvento: r.fechas?.evento || "", fechaPrueba: r.fechas?.prueba || "", horaPrueba: r.horaPrueba || "", fechaRetiro: r.fechas?.retiro || "", fechaDevolucion: r.fechas?.devolucion || "",
-    entregaModo: r.entrega?.modo || "tienda", direccionEntrega: r.entrega?.direccion || "",
+    entregaModo: r.entrega?.modo || "tienda", direccionEntrega: r.entrega?.direccion || "", direccionEntregaLat: r.entrega?.lat ?? null, direccionEntregaLng: r.entrega?.lng ?? null,
     extras: r.totales?.extras || "", descuento: r.totales?.descuento || "", motivoDescuento: r.motivoDescuento || "",
     garantiaManual: r.garantiaManual ?? "", precioCompra: r.precioCompra || "", observaciones: r.observaciones || "",
   };
@@ -34,7 +34,7 @@ function reservaDesdeValores(base, v, lineas) {
     evento: { nombre: v.eventoNombre || "", institucion: v.eventoInstitucion || "", tipo: v.eventoTipo || "", lugar: v.eventoLugar || "", fecha: v.fechaEvento || "" },
     fechas: { evento: v.fechaEvento || "", prueba: v.fechaPrueba || "", retiro: v.fechaRetiro || "", devolucion: v.fechaDevolucion || "" },
     horaPrueba: v.horaPrueba || "",
-    entrega: { ...(base.entrega || {}), modo: v.entregaModo || "tienda", direccion: v.entregaModo === "delivery" ? v.direccionEntrega || "" : "" },
+    entrega: { ...(base.entrega || {}), modo: v.entregaModo || "tienda", direccion: v.entregaModo === "delivery" ? v.direccionEntrega || "" : "", lat: v.entregaModo === "delivery" ? v.direccionEntregaLat ?? null : null, lng: v.entregaModo === "delivery" ? v.direccionEntregaLng ?? null : null },
     totales: { ...(base.totales || {}), extras: Number(v.extras) || 0, descuento: Number(v.descuento) || 0 },
     motivoDescuento: v.motivoDescuento || "",
     garantiaManual: v.garantiaManual === "" || v.garantiaManual === null || v.garantiaManual === undefined ? null : Number(v.garantiaManual),
