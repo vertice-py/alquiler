@@ -110,3 +110,31 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 
 /* Cómo llegar */
 .p-llegar { display: inline-block; margin-top: 6px; color: inherit; font-weight: 600; text-decoration: underline; }
+
+/* Marca de la tienda: logo, portada, redes y WhatsApp flotante (colores vía variables desde _tienda). */
+.p-marca img.logo-tienda { width: auto; height: 42px; max-width: 140px; object-fit: contain; background: #fff; border-radius: 6px; padding: 3px; }
+.p-hero.con-portada { position: relative; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; gap: 28px; text-align: left; padding: 28px 0 22px; }
+.p-portada { width: 100%; max-height: 460px; object-fit: cover; object-position: center top; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.18); border-bottom: 4px solid var(--oro); }
+.p-hero.con-portada p { margin: 0; }
+.p-hero.con-portada h1::after { content: ""; display: block; width: 64px; height: 3px; background: var(--oro); margin-top: 12px; }
+.p-redes { display: flex; gap: 10px; width: 100%; justify-content: center; }
+.p-redes a { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--oscuro); color: var(--oro-claro); transition: transform .15s; }
+.p-redes a:hover { transform: translateY(-2px); color: #fff; }
+.p-redes svg { width: 20px; height: 20px; }
+.p-wa { position: fixed; right: 18px; bottom: 18px; width: 56px; height: 56px; border-radius: 50%; background: #25d366; color: #fff; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.25); z-index: 10; }
+.p-wa svg { width: 30px; height: 30px; }
+@media (max-width: 720px) {
+  .p-hero.con-portada { grid-template-columns: 1fr; text-align: center; }
+  .p-hero.con-portada h1::after { margin: 12px auto 0; }
+  .p-portada { max-height: 340px; }
+}
+
+/* Galería de la tienda */
+.p-galeria-tienda { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin: 0 0 22px; }
+.p-foto-tienda { padding: 0; border: 0; background: var(--superficie-2); border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; cursor: zoom-in; }
+.p-foto-tienda img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; display: block; }
+.p-foto-tienda:hover img { transform: scale(1.04); }
+.p-visor { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 92vh; }
+.p-visor::backdrop { background: rgba(0,0,0,.82); }
+.p-visor img { max-width: 94vw; max-height: 92vh; display: block; border-radius: 8px; }
+.p-visor button { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.6); color: #fff; border: 0; border-radius: 50%; width: 36px; height: 36px; font-size: 18px; cursor: pointer; }

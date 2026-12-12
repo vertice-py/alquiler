@@ -178,6 +178,23 @@ export const PLANTILLAS_WA_DEFECTO = {
   garantiaDevuelta: "Hola {cliente}, ya inspeccionamos tus prendas. Te devolvemos Gs. {garantiaDevuelta} de la garantía. ¡Gracias!",
 };
 
+// Respuestas rápidas de WhatsApp: textos para copiar en WhatsApp Business (bienvenida, ausencia, respuestas
+// rápidas) y para abrir un chat ya escrito desde la ficha de la clienta o un pedido web.
+// Variables: {cliente} {empresa} {catalogo} {cita} {seguimiento} {horarios} {ubicacion} {instagram}
+export const RESPUESTAS_DEFECTO = {
+  bienvenida: "¡Hola! Bienvenida/o a {empresa} ✨\nAlquiler y venta de prendas para casamientos, graduaciones y eventos.\n\nMirá la colección y la disponibilidad para tu fecha:\n{catalogo}\n\nContanos la fecha de tu evento y en breve te atendemos.",
+  ausencia: "¡Gracias por escribirnos! En este momento estamos fuera de horario.\nAtendemos: {horarios}.\n\nMientras tanto podés ver la colección y pedir tu cita de prueba acá:\n{cita}\n\nTe respondemos apenas abramos.",
+  lista: [
+    { atajo: "catalogo", titulo: "Catálogo", texto: "Esta es nuestra colección, con disponibilidad según la fecha de tu evento 👇\n{catalogo}\nSi te gusta algún modelo, mandanos captura y te reservamos la prueba." },
+    { atajo: "cita", titulo: "Agendar prueba", texto: "¡Agendemos tu prueba! Podés elegir día y hora acá:\n{cita}\nO decinos qué día te queda bien y te confirmamos." },
+    { atajo: "precios", titulo: "Precios", texto: "Los alquileres empiezan desde Gs. [monto] e incluyen [qué incluye].\nEl precio de cada modelo figura en el catálogo:\n{catalogo}" },
+    { atajo: "condiciones", titulo: "Condiciones del alquiler", texto: "Así funciona el alquiler:\n• Seña para reservar: [monto o %]\n• Retiro: [cuándo]\n• Devolución: [cuándo]\n• Garantía: [monto], se devuelve al entregar en buen estado\n• Ajustes incluidos: [sí/no]\nCualquier duda, ¡consultanos!" },
+    { atajo: "ubicacion", titulo: "Ubicación y horarios", texto: "📍 Así llegás a {empresa}: {ubicacion}\n🕘 Atendemos: {horarios}." },
+    { atajo: "reserva", titulo: "Estado de la reserva", texto: "Podés ver el estado de tu reserva (prueba, retiro, devolución y saldo) acá:\n{seguimiento}\nNecesitás el código que figura en tu comprobante." },
+    { atajo: "gracias", titulo: "Agradecimiento", texto: "¡Gracias por elegir {empresa}! ✨ Esperamos que tu evento sea inolvidable. Si nos etiquetás en Instagram ({instagram}), nos encanta compartir tu foto 📸" },
+  ],
+};
+
 // ---------- Numeraciones ----------
 export const NUMERACION_DEFECTO = {
   reserva: { prefijo: "R-", digitos: 6, proximo: 1 },
@@ -244,7 +261,9 @@ export const SESION_DEFECTO = { inactividadMin: 30, avisoSeg: 60, maxHoras: 12 }
 // Google Maps (clave de navegador, restringida por referente HTTP a https://vertice-py.github.io/*).
 export const MAPAS_DEFECTO = { activo: false, clave: "", centro: { lat: -25.2865, lng: -57.647 }, zoom: 13 };
 // Inteligencia artificial (Gemini mediante Firebase AI Logic: sin clave en el navegador).
-export const IA_DEFECTO = { activa: false, modelo: "gemini-2.5-flash", temperatura: 0.4 };
+export const IA_DEFECTO = { activa: false, modelo: "gemini-3.5-flash", temperatura: 0.4 };
+// Google retiró los modelos 1.x y 2.x para proyectos nuevos: si quedó guardado uno de ésos se usa el vigente.
+export const modeloGeminiVigente = (m) => (!m || /^gemini-[12][.-]/.test(String(m).trim()) ? "gemini-3.5-flash" : String(m).trim());
 
 export const PARAMETROS_DEFECTO = {
   general: GENERAL_DEFECTO,
@@ -254,6 +273,7 @@ export const PARAMETROS_DEFECTO = {
   politicas: POLITICAS_DEFECTO,
   textos: TEXTOS_DEFECTO,
   plantillas: PLANTILLAS_WA_DEFECTO,
+  respuestas: RESPUESTAS_DEFECTO,
   numeracion: NUMERACION_DEFECTO,
   transiciones: TRANSICIONES_DEFECTO,
   sifen: SIFEN_DEFECTO,

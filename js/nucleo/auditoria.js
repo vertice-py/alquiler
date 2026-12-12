@@ -85,7 +85,9 @@ export function armarLoteAuditado(ops, meta, { usuario, anteriores }) {
     // sólo el id del registro de auditoría (que sí guarda quién y cuándo, y sólo lo ve quien tiene auditoria.ver).
     const publico = o.ruta.startsWith("publico/");
     const sello = publico ? { _aud: idAud } : { _aud: idAud, _por: email, _en: AHORA };
-    const alta = esNuevo && !publico ? { _creadoPor: email, _creadoEn: new Date().toISOString() } : {};
+    // Al reemplazar un documento que ya existe se conserva quién y cuándo lo creó (las reglas no dejan cambiarlo).
+    const conservar = !esNuevo && !publico && o.reemplazar && anterior?._creadoPor ? { _creadoPor: anterior._creadoPor, ...(anterior._creadoEn !== undefined ? { _creadoEn: anterior._creadoEn } : {}) } : {};
+    const alta = esNuevo && !publico ? { _creadoPor: email, _creadoEn: new Date().toISOString() } : conservar;
     const { id: _x, ...sinId } = o.doc || {};
     const limpio = publico ? Object.fromEntries(Object.entries(sinId).filter(([k]) => !CAMPOS_SISTEMA.has(k))) : sinId;
     operaciones.push({ tipo: esNuevo || o.reemplazar ? "set" : "merge", ruta: o.ruta, id, doc: { ...limpio, ...alta, ...sello } });

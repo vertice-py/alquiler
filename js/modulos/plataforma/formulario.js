@@ -79,7 +79,7 @@ export const FORM_IA = definirFormulario({
     { id: "activa", etiqueta: "Gemini", tipo: "casilla", textoCasilla: "Usar Gemini en el sistema", ancho: "full",
       ayuda: "Activa el asistente (botón ✦ arriba a la derecha) y «Describir desde la foto» en los modelos de prenda.\n\nFunciona con Firebase AI Logic: la clave de Gemini NO está en el navegador. Requiere habilitar AI Logic (Gemini Developer API) en la consola de Firebase del proyecto." },
     { id: "modelo", etiqueta: "Modelo", tipo: "texto", maxlength: 60, ancho: 2, visible: (v) => v.activa,
-      ayuda: "Nombre del modelo de Gemini. Recomendado: gemini-2.5-flash (rápido y con nivel gratuito)." },
+      ayuda: "Nombre del modelo de Gemini. Recomendado: gemini-3.5-flash (o gemini-3.5-flash-lite, más económico) (rápido y con nivel gratuito)." },
     { id: "temperatura", etiqueta: "Creatividad (0 a 1)", tipo: "numero", min: 0, max: 1, paso: 0.05, ancho: 1, visible: (v) => v.activa,
       ayuda: "0,2 da respuestas precisas y repetibles; 0,8 más creativas (útil para descripciones de catálogo)." },
   ],

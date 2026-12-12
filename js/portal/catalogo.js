@@ -52,10 +52,12 @@ function pintarCatalogo() {
   const tipos = [...new Set(modelos.map((m) => m.tipo).filter(Boolean))];
   const talles = [...new Set(modelos.flatMap((m) => Object.keys(unidadesPorTalle(m))))].sort();
   raiz.innerHTML = `
-    <section class="p-hero">
-      <h1>${esc(tienda.titulo || "Nuestra colección")}</h1>
-      <p>${esc(tienda.texto || "Elegí tu vestido, mirá la disponibilidad para tu fecha y pedí tu cita de prueba.")}</p>
+    <section class="p-hero ${tienda.portadaFoto ? "con-portada" : ""}">
+      ${tienda.portadaFoto ? `<img class="p-portada" alt="" data-foto="${esc(tienda.portadaFoto)}">` : ""}
+      <div class="p-hero-texto"><h1>${esc(tienda.titulo || "Nuestra colección")}</h1>
+      <p>${esc(tienda.texto || "Elegí tu modelo, mirá la disponibilidad para tu fecha y pedí tu cita de prueba.")}</p></div>
     </section>
+    ${(tienda.galeria || []).length ? `<section class="p-galeria-tienda" aria-label="Galería">${tienda.galeria.map((id) => `<button type="button" class="p-foto-tienda" data-ampliar="${esc(id)}"><img alt="" data-foto="${esc(id)}" loading="lazy"></button>`).join("")}</section>` : ""}
     <section class="p-filtros" aria-label="Filtros">
       <label>Fecha de tu evento<input type="date" data-f="fecha" min="${hoy()}" value="${esc(filtros.fecha)}"></label>
       <label>Talle<select data-f="talle"><option value="">Todos</option>${talles.map((t) => `<option ${t === filtros.talle ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
@@ -64,6 +66,22 @@ function pintarCatalogo() {
     </section>
     <p class="p-cuenta" data-cuenta></p>
     <section class="p-grilla" data-grilla></section>`;
+  ponerFotos(raiz.querySelector(".p-hero"));
+  const gal = raiz.querySelector(".p-galeria-tienda");
+  if (gal) {
+    ponerFotos(gal);
+    gal.querySelectorAll("[data-ampliar]").forEach((b) => b.addEventListener("click", async () => {
+      const url = await foto(b.dataset.ampliar);
+      if (!url) return;
+      const d = document.createElement("dialog");
+      d.className = "p-visor";
+      d.innerHTML = `<img alt="" src="${esc(url)}"><button type="button" aria-label="Cerrar">✕</button>`;
+      document.body.appendChild(d);
+      d.addEventListener("close", () => d.remove());
+      d.addEventListener("click", () => d.close());
+      d.showModal();
+    }));
+  }
   const pintarGrilla = () => {
     const lista = visibles();
     raiz.querySelector("[data-cuenta]").textContent = filtros.fecha
@@ -153,11 +171,58 @@ function seccion(nombre) {
   vistaSeguimiento(raiz.firstElementChild, conexion);
 }
 
+const HEX = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || "")) ? v : "");
+const httpsSeguro = (u) => { try { const x = new URL(u); return x.protocol === "https:" ? x.href : ""; } catch { return ""; } };
+/** Mezcla un color con blanco (p>0) o negro (p<0) para obtener variantes claras y oscuras. */
+function mezclar(hex, p) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(p >= 0 ? v + (255 - v) * p : v * (1 + p)));
+  return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+const ICONOS_RED = {
+  instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg>',
+  tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16 3c.4 2.3 1.9 3.8 4 4v3.2c-1.5 0-2.9-.4-4-1.2V15a6 6 0 1 1-6-6v3.3a2.7 2.7 0 1 0 2.7 2.7V3z"/></svg>',
+  web: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.3.3c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.2 1.3z"/></svg>',
+};
+function aplicarMarca() {
+  const col = tienda.colores || {};
+  const r = document.documentElement.style;
+  const oscuro = HEX(col.oscuro), acento = HEX(col.acento), dorado = HEX(col.dorado);
+  if (oscuro) { r.setProperty("--oscuro", oscuro); document.querySelector('meta[name="theme-color"]')?.setAttribute("content", oscuro); }
+  if (acento) { r.setProperty("--acento", acento); r.setProperty("--acento-fuerte", mezclar(acento, -0.15)); }
+  if (dorado) { r.setProperty("--oro", dorado); r.setProperty("--oro-claro", mezclar(dorado, 0.35)); }
+  if (tienda.logoFoto) foto(tienda.logoFoto).then((u) => { if (u) { const img = document.querySelector(".p-marca img"); img.src = u; img.classList.add("logo-tienda"); } });
+  const redes = Object.entries(tienda.redes || {}).map(([k, u]) => [k, httpsSeguro(u)]).filter(([k, u]) => u && ICONOS_RED[k]);
+  const wa = String(tienda.whatsapp || "").replace(/\D/g, "");
+  const numWa = wa ? (wa.startsWith("595") ? wa : "595" + wa.replace(/^0/, "")) : "";
+  const nombresRed = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", web: "Sitio web" };
+  if (redes.length) {
+    const nav = document.createElement("nav");
+    nav.className = "p-redes";
+    nav.setAttribute("aria-label", "Redes sociales");
+    nav.innerHTML = redes.map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" title="${nombresRed[k]}" aria-label="${nombresRed[k]}">${ICONOS_RED[k]}</a>`).join("");
+    document.querySelector(".p-pie").prepend(nav);
+  }
+  if (numWa) {
+    const a = document.createElement("a");
+    a.className = "p-wa";
+    a.href = `https://wa.me/${numWa}?text=${encodeURIComponent(`Hola ${tienda.nombre || ""}, vi el catálogo web y quiero consultar.`)}`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.title = "Escribinos por WhatsApp";
+    a.setAttribute("aria-label", "Escribinos por WhatsApp");
+    a.innerHTML = ICONOS_RED.whatsapp;
+    document.body.appendChild(a);
+  }
+}
+
 async function iniciar() {
   raiz.innerHTML = '<p class="p-cargando">Cargando la colección…</p>';
   try {
     conexion = await conectar();
-    if (!conexion.empresa) throw new Error("Falta el código de la tienda en el enlace (…/portal.html?e=…).");
+    if (!conexion.empresa) throw new Error("Este enlace no indica qué tienda mostrar. Pedile a la tienda su enlace del catálogo (está en Configuración → Empresa y general).");
     const docs = await conexion.listar("catalogo");
     tienda = docs.find((d) => d.id === "_tienda") || {};
     modelos = docs.filter((d) => !d.id.startsWith("_") && d.activo !== false && !d.anulado).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
@@ -165,13 +230,14 @@ async function iniciar() {
     raiz.innerHTML = `<p class="p-vacio">${esc(e.message || "No se pudo cargar el catálogo.")}</p>`;
     return;
   }
+  aplicarMarca();
   if (tienda.nombre) {
     document.querySelector("[data-tienda-nombre]").textContent = tienda.nombre;
     document.title = `${tienda.nombre} · Catálogo`;
   }
   if (tienda.horarios) document.querySelector("[data-tienda-horarios]").textContent = tienda.horarios;
     document.querySelector("[data-tienda-pie]").textContent = [tienda.nombre, tienda.direccionLocal || tienda.direccion, tienda.whatsapp && `WhatsApp ${tienda.whatsapp}`].filter(Boolean).join(" · ");
-    const llegar = enlaceMaps({ direccion: tienda.direccionLocal || tienda.direccion || "", lat: tienda.lat, lng: tienda.lng });
+    const llegar = httpsSeguro(tienda.mapsUrl || "") || enlaceMaps({ direccion: tienda.direccionLocal || tienda.direccion || "", lat: tienda.lat, lng: tienda.lng });
     if (llegar) {
       const a = document.createElement("a");
       a.href = llegar;
