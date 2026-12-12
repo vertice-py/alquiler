@@ -1,0 +1,264 @@
+// Valores por defecto de Vértice Alquiler. Todo lo que está acá se puede cambiar por empresa desde
+// Configuración: lo guardado en empresas/{e}/config/parametros se fusiona encima de PARAMETROS_DEFECTO.
+
+export const APP = { nombre: "Vértice Alquiler", version: "0.1.0", prefijo: "va" };
+
+export const IVA_TASA = 10;
+
+// ---------- Prendas ----------
+export const TIPOS_PRENDA = [
+  { value: "fiesta", label: "Vestido de fiesta" },
+  { value: "novia", label: "Vestido de novia" },
+  { value: "quince", label: "Vestido de quinceañera" },
+  { value: "madrina", label: "Madrina / cortejo" },
+  { value: "graduacion", label: "Graduación" },
+  { value: "traje", label: "Traje de caballero" },
+  { value: "accesorio", label: "Accesorio" },
+];
+
+export const COMPONENTES_TRAJE = [
+  { value: "saco", label: "Saco" },
+  { value: "pantalon", label: "Pantalón" },
+  { value: "chaleco", label: "Chaleco" },
+  { value: "camisa", label: "Camisa" },
+  { value: "corbata", label: "Corbata / moño" },
+];
+
+export const TIPOS_EVENTO = [
+  { value: "boda", label: "Boda" },
+  { value: "quince", label: "Quince años" },
+  { value: "graduacion", label: "Graduación / colación" },
+  { value: "gala", label: "Gala / cena formal" },
+  { value: "bautismo", label: "Bautismo / comunión" },
+  { value: "otro", label: "Otro" },
+];
+
+// Días que se bloquean antes (prueba final y ajustes) y después (devolución, inspección, tintorería) del evento.
+export const BUFFERS_DEFECTO = {
+  fiesta: { antes: 2, despues: 3 },
+  graduacion: { antes: 2, despues: 3 },
+  madrina: { antes: 2, despues: 3 },
+  novia: { antes: 30, despues: 5 },
+  quince: { antes: 30, despues: 5 },
+  traje: { antes: 1, despues: 2 },
+  accesorio: { antes: 1, despues: 1 },
+};
+
+// ---------- Máquina de estados de cada unidad física ----------
+export const ESTADOS_UNIDAD = {
+  disponible: { nombre: "Disponible", tono: "ok" },
+  reservada: { nombre: "Reservada", tono: "info" },
+  en_ajuste: { nombre: "En ajuste", tono: "aviso" },
+  lista_retiro: { nombre: "Lista para retiro", tono: "acento" },
+  alquilada: { nombre: "Alquilada", tono: "info" },
+  en_inspeccion: { nombre: "En inspección", tono: "aviso" },
+  en_lavanderia: { nombre: "En lavandería", tono: "aviso" },
+  en_reparacion: { nombre: "En reparación", tono: "peligro" },
+  outlet: { nombre: "En outlet", tono: "neutro" },
+  vendida: { nombre: "Vendida", tono: "neutro" },
+  baja: { nombre: "De baja", tono: "neutro" },
+  perdida: { nombre: "Perdida", tono: "peligro" },
+};
+
+// Transiciones permitidas: estado actual → estados a los que puede pasar.
+export const TRANSICIONES_DEFECTO = {
+  disponible: ["reservada", "en_ajuste", "lista_retiro", "en_lavanderia", "en_reparacion", "outlet", "vendida", "baja", "perdida"],
+  reservada: ["disponible", "en_ajuste", "lista_retiro", "en_reparacion"],
+  en_ajuste: ["lista_retiro", "reservada", "disponible", "en_reparacion"],
+  lista_retiro: ["alquilada", "reservada", "disponible", "vendida"],
+  alquilada: ["en_inspeccion", "perdida"],
+  en_inspeccion: ["disponible", "en_lavanderia", "en_reparacion", "baja"],
+  en_lavanderia: ["disponible", "en_reparacion", "en_inspeccion"],
+  en_reparacion: ["disponible", "en_lavanderia", "baja", "outlet"],
+  outlet: ["disponible", "vendida", "baja"],
+  vendida: [],
+  baja: ["disponible"],
+  perdida: ["disponible", "baja"],
+};
+
+// ---------- Dinero ----------
+export const MEDIOS_PAGO = [
+  { value: "efectivo", label: "Efectivo" },
+  { value: "transferencia", label: "Transferencia (SIPAP)" },
+  { value: "tarjeta_debito", label: "Tarjeta de débito" },
+  { value: "tarjeta_credito", label: "Tarjeta de crédito" },
+  { value: "qr", label: "Pago QR" },
+  { value: "garantia", label: "Aplicación de garantía" },
+];
+
+export const TEMPORADAS_DEFECTO = [
+  { id: "alta-fin-anio", nombre: "Fiestas de fin de año", desde: "11-15", hasta: "12-31", recargoPct: 20 },
+  { id: "graduaciones", nombre: "Graduaciones", desde: "11-01", hasta: "12-20", recargoPct: 15 },
+];
+
+export const TARIFAS_DEFECTO = {
+  diasIncluidos: 3, // el precio por evento incluye retiro, evento y devolución dentro de estos días
+  recargoDiaExtraPct: 15, // por cada día adicional, % del precio del alquiler
+  garantiaPct: 50, // garantía sugerida = % del valor de reposición
+  garantiaMinima: 300000,
+  temporadas: TEMPORADAS_DEFECTO,
+};
+
+export const PENALIDADES_DEFECTO = {
+  atrasoPorDia: 50000,
+  atrasoPctPorDia: 0, // alternativa: % del alquiler por día de atraso (si es > 0 se usa el mayor)
+  toleranciaHoras: 2,
+  danos: [
+    { id: "mancha_leve", nombre: "Mancha leve (sale en tintorería)", monto: 0, pctReposicion: 0, nota: "Desgaste normal: no se cobra." },
+    { id: "mancha_permanente", nombre: "Mancha permanente", monto: 0, pctReposicion: 40 },
+    { id: "rotura", nombre: "Rotura / desgarro de tela", monto: 0, pctReposicion: 30 },
+    { id: "pedreria", nombre: "Pérdida de pedrería o bordado", monto: 150000, pctReposicion: 0 },
+    { id: "cierre", nombre: "Cierre o botones dañados", monto: 80000, pctReposicion: 0 },
+    { id: "quemadura", nombre: "Quemadura", monto: 0, pctReposicion: 60 },
+    { id: "ruedo", nombre: "Ruedo descosido", monto: 40000, pctReposicion: 0 },
+    { id: "accesorio_perdido", nombre: "Pérdida de accesorio", monto: 0, pctReposicion: 100 },
+    { id: "perdida_total", nombre: "Pérdida total o no devolución", monto: 0, pctReposicion: 100 },
+  ],
+};
+
+export const POLITICAS_DEFECTO = {
+  senaPct: 30,
+  facturarSena: "alCobrar", // alCobrar | alRetiro
+  saldoAntesDeRetiro: true,
+  ciObligatoriaParaConfirmar: true,
+  cambioFecha: { permitido: true, diasMinimos: 7, cargo: 0, vecesMax: 1 },
+  cancelacion: { diasParaDevolverSena: 15, devolucionPct: 50, texto: "La seña no es reembolsable a menos de 15 días del evento." },
+  exclusividadPorEvento: "modelo", // modelo | modelo_color | desactivada
+  limiteUsosAlerta: 8,
+  diasAlertaDevolucion: 0,
+  ajusteNoReversibleRequiereAprobacion: true,
+  delivery: { habilitado: true, costoBase: 30000, pinDigitos: 6 },
+  scoreMinimo: 40, // por debajo se pide autorización del encargado
+};
+
+// ---------- Textos de contrato y pagaré ({variables} se reemplazan al imprimir) ----------
+export const VARIABLES_TEXTO = [
+  "empresa", "empresaRuc", "empresaDireccion", "ciudad", "fecha", "fechaLetras",
+  "cliente", "clienteCI", "clienteDireccion", "clienteTelefono",
+  "numeroReserva", "prendas", "evento", "fechaEvento", "fechaRetiro", "fechaDevolucion",
+  "precio", "sena", "saldo", "garantia", "valorReposicion", "valorReposicionLetras", "atrasoPorDia",
+];
+
+export const TEXTOS_DEFECTO = {
+  contrato: `CONTRATO DE LOCACIÓN DE PRENDAS N.º {numeroReserva}
+
+En {ciudad}, a {fecha}, entre {empresa} (RUC {empresaRuc}), con domicilio en {empresaDireccion}, en adelante LA LOCADORA, y {cliente}, C.I. N.º {clienteCI}, con domicilio en {clienteDireccion}, teléfono {clienteTelefono}, en adelante LA LOCATARIA, se conviene:
+
+PRIMERA. Objeto: LA LOCADORA entrega en alquiler las siguientes prendas: {prendas}, para el evento {evento} del {fechaEvento}.
+SEGUNDA. Plazo: el retiro será el {fechaRetiro} y la devolución a más tardar el {fechaDevolucion}. Cada día de atraso tendrá un recargo de {atrasoPorDia}.
+TERCERA. Precio: Gs. {precio}. Seña abonada: Gs. {sena}. Saldo a abonar antes del retiro: Gs. {saldo}.
+CUARTA. Garantía: LA LOCATARIA deja una garantía de Gs. {garantia}, que se devolverá tras la inspección de las prendas, descontando los cargos por daños según la tabla vigente que declara conocer.
+QUINTA. Cuidado: queda prohibido lavar, planchar, cortar o modificar las prendas. Los ajustes sólo los realiza LA LOCADORA.
+SEXTA. Daños y pérdida: en caso de daño irreparable, pérdida o no devolución, LA LOCATARIA abonará el valor de reposición de Gs. {valorReposicion}, para lo cual suscribe un pagaré a la vista por dicho monto.
+
+Firmas: ______________________ LA LOCADORA        ______________________ LA LOCATARIA`,
+  pagare: `PAGARÉ A LA VISTA                                    Gs. {valorReposicion}
+
+{ciudad}, {fecha}
+
+A la vista, pagaré/mos solidariamente a la orden de {empresa} la suma de guaraníes {valorReposicionLetras} (Gs. {valorReposicion}) por igual valor recibido en prendas a mi entera satisfacción (reserva N.º {numeroReserva}).
+La falta de pago a su presentación producirá la mora automática sin necesidad de protesto ni interpelación alguna. Para todos los efectos legales, el deudor constituye domicilio especial en {clienteDireccion} y se somete a la jurisdicción de los tribunales de {ciudad}.
+
+Deudor: {cliente}          C.I. N.º {clienteCI}
+
+Firma: ______________________     Aclaración: ______________________`,
+  reciboGarantia: `RECIBO DE GARANTÍA (documento no fiscal)
+
+Recibimos de {cliente} (C.I. {clienteCI}) la suma de Gs. {garantia} en concepto de garantía por la reserva N.º {numeroReserva}. Se devolverá tras la inspección de las prendas, descontando los cargos que correspondan.`,
+};
+
+// ---------- WhatsApp (enlaces wa.me, sin API paga) ----------
+export const PLANTILLAS_WA_DEFECTO = {
+  confirmacion: "Hola {cliente}! Tu reserva {numeroReserva} en {empresa} está confirmada para el {fechaEvento}. Prueba: {fechaPrueba}. Retiro: {fechaRetiro}. Seña recibida: Gs. {sena}. ¡Gracias!",
+  recordatorioPrueba: "Hola {cliente}, te recordamos tu prueba en {empresa} el {fechaPrueba} a las {horaPrueba}. Si necesitás cambiarla, respondé este mensaje.",
+  retiro: "Hola {cliente}, tu prenda ya está lista para retirar desde el {fechaRetiro}. Saldo pendiente: Gs. {saldo}. Traé tu cédula.",
+  devolucion: "Hola {cliente}, te recordamos que hoy {fechaDevolucion} vence la devolución de tu reserva {numeroReserva}. ¡Gracias por elegirnos!",
+  atraso: "Hola {cliente}, la reserva {numeroReserva} debía devolverse el {fechaDevolucion}. Cada día de atraso tiene un recargo de Gs. {atrasoPorDia}. Por favor comunicate con nosotros.",
+  pinDelivery: "Hola {cliente}, el código para entregar/recibir tu pedido {numeroReserva} por delivery es {pin}. Dáselo SÓLO al chofer en el momento de la entrega.",
+  garantiaDevuelta: "Hola {cliente}, ya inspeccionamos tus prendas. Te devolvemos Gs. {garantiaDevuelta} de la garantía. ¡Gracias!",
+};
+
+// ---------- Numeraciones ----------
+export const NUMERACION_DEFECTO = {
+  reserva: { prefijo: "R-", digitos: 6, proximo: 1 },
+  garantia: { prefijo: "G-", digitos: 6, proximo: 1 },
+  ordenTaller: { prefijo: "OT-", digitos: 5, proximo: 1 },
+  recibo: { prefijo: "RC-", digitos: 6, proximo: 1 },
+  venta: { prefijo: "VT-", digitos: 6, proximo: 1 },
+  cita: { prefijo: "C-", digitos: 6, proximo: 1 },
+  entrega: { prefijo: "E-", digitos: 6, proximo: 1 },
+  // Código de cada prenda física (QR). El prefijo lo pone el tipo de prenda (V- vestido, N- novia, Q- quince, T- traje, A- accesorio).
+  unidad: { prefijo: "", digitos: 6, proximo: 1 },
+  factura: { establecimiento: "001", punto: "001", digitos: 7, proximo: 1, timbrado: "", vigenciaDesde: "", vigenciaHasta: "" },
+  notaCredito: { establecimiento: "001", punto: "001", digitos: 7, proximo: 1, timbrado: "", vigenciaDesde: "", vigenciaHasta: "" },
+};
+
+export const SIFEN_DEFECTO = {
+  modo: "ninguno", // ninguno | puente
+  ambiente: "test", // test | prod
+  urlPuente: "http://localhost:8787",
+  token: "",
+  urlConsultaPublica: "https://ekuatia.set.gov.py/consultas/",
+  tipoContribuyente: 2,
+  tipoRegimen: 8,
+  codigoActividad: "",
+  timbradoFecha: "",
+  departamento: 1,
+  departamentoDescripcion: "CAPITAL",
+  distrito: 1,
+  distritoDescripcion: "ASUNCION (DISTRITO)",
+  ciudad: 1,
+  ciudadDescripcion: "ASUNCION (DISTRITO)",
+  tipoTransaccion: 2, // 2 = prestación de servicios (alquiler)
+};
+
+export const TIPOS_DE_SIFEN = {
+  1: { codigo: "FACTURA", nombre: "Factura electrónica" },
+  5: { codigo: "NOTA_CREDITO", nombre: "Nota de crédito electrónica" },
+};
+
+export const GENERAL_DEFECTO = {
+  ciudad: "Asunción",
+  moneda: "PYG",
+  portalActivo: false,
+  portalTitulo: "Nuestra colección",
+  portalTexto: "Elegí tu vestido, mirá la disponibilidad para tu fecha y pedí tu cita de prueba.",
+  whatsappTienda: "",
+  horarios: "Lunes a viernes 9:00 a 19:00 · Sábados 9:00 a 13:00",
+  probadores: 2,
+  duracionCitaMin: 45,
+  auditoria: true,
+};
+
+export const PARAMETROS_DEFECTO = {
+  general: GENERAL_DEFECTO,
+  buffers: BUFFERS_DEFECTO,
+  tarifas: TARIFAS_DEFECTO,
+  penalidades: PENALIDADES_DEFECTO,
+  politicas: POLITICAS_DEFECTO,
+  textos: TEXTOS_DEFECTO,
+  plantillas: PLANTILLAS_WA_DEFECTO,
+  numeracion: NUMERACION_DEFECTO,
+  transiciones: TRANSICIONES_DEFECTO,
+  sifen: SIFEN_DEFECTO,
+  iva: IVA_TASA,
+};
+
+export const APARIENCIA_DEFECTO = { tema: "claro", densidad: "normal" };
+
+// Medidas de la ficha de la clienta (cm). Configurables más adelante si hiciera falta.
+export const MEDIDAS = [
+  { id: "busto", etiqueta: "Busto" },
+  { id: "bajoBusto", etiqueta: "Bajo busto" },
+  { id: "cintura", etiqueta: "Cintura" },
+  { id: "cadera", etiqueta: "Cadera" },
+  { id: "hombros", etiqueta: "Ancho de hombros" },
+  { id: "talleDelantero", etiqueta: "Talle delantero" },
+  { id: "talleEspalda", etiqueta: "Talle espalda" },
+  { id: "largoTaco", etiqueta: "Largo total con taco" },
+  { id: "alturaTaco", etiqueta: "Altura del taco" },
+  { id: "brazo", etiqueta: "Contorno de brazo" },
+  { id: "largoManga", etiqueta: "Largo de manga" },
+  { id: "cuello", etiqueta: "Cuello (caballero)" },
+  { id: "entrepierna", etiqueta: "Entrepierna (caballero)" },
+];
