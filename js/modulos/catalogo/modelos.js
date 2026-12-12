@@ -74,19 +74,61 @@ export async function opsPublicacion(ctx, modelo, unidades) {
   Object.assign(datos, bloqueosPublicos(bloqueos, unidades, modelo.id, hoyISO()));
   const ops = [];
   if (datos.activo) {
+    // El catálogo web lista con miniaturas (van en el mismo documento del modelo) y pide la foto grande
+    // (publico/{e}/fotos/{id}) sólo al abrir la ficha.
     const validas = [];
+    const minis = [];
     for (const fotoId of datos.fotos) {
       const ya = await ctx.db.obtener(rutaFotos, fotoId).catch(() => null);
-      if (ya && !ya.anulado && ya.dataUrl) { validas.push(fotoId); continue; }
       const original = await ctx.db.obtener(`empresas/${ctx.empresa.id}/imagenes`, fotoId).catch(() => null);
       if (!original?.dataUrl || original.anulado) continue;
-      ops.push({ ruta: rutaFotos, id: fotoId, doc: { dataUrl: original.dataUrl, ancho: original.ancho || 0, alto: original.alto || 0, modeloId: modelo.id } });
+      const vigente = ya && !ya.anulado && ya.dataUrl && ya.dataUrl === original.dataUrl;
+      if (!vigente) ops.push({ ruta: rutaFotos, id: fotoId, doc: { dataUrl: original.dataUrl, ancho: original.ancho || 0, alto: original.alto || 0, mini: original.mini || "", modeloId: modelo.id } });
       validas.push(fotoId);
+      minis.push(original.mini || "");
     }
     datos.fotos = validas;
+    datos.minis = minis;
   }
   ops.push({ ruta: rutaCat, id: modelo.id, doc: datos });
   return ops;
+}
+
+// «Describir desde la foto» con Gemini (si la empresa lo activó): propone nombre, descripciones, colores y tipo
+// a partir de la foto 1. No guarda nada: completa el formulario para revisar.
+async function botonDescribir(ctx, api) {
+  const { iaDisponible, describirPrenda } = await import("../plataforma/ia.js");
+  if (!iaDisponible(ctx)) return;
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn btn-secundario btn-chico boton-ia-form";
+  b.innerHTML = `<span>✦ Describir desde la foto</span>`;
+  b.title = "Gemini mira la foto 1 y propone nombre, descripción, colores y tipo. Revisá antes de guardar.";
+  api.raiz.before(b);
+  b.addEventListener("click", async () => {
+    const fotoId = api.valores().foto1;
+    if (!fotoId) return toast("Subí primero la foto 1.", "aviso");
+    b.disabled = true;
+    b.querySelector("span").textContent = "✦ Mirando la foto…";
+    try {
+      const url = await obtenerImagen(ctx, `empresas/${ctx.empresa.id}/imagenes`, fotoId);
+      const r = await describirPrenda(ctx, url);
+      const v = api.valores();
+      if (!v.nombre && r.nombre) api.set("nombre", r.nombre);
+      if (r.descripcion) api.set("descripcionPublica", r.descripcion);
+      const interna = [r.tela && `Tela: ${r.tela}`, r.detalles && `Detalles: ${r.detalles}`].filter(Boolean).join(". ");
+      if (interna && !v.descripcion) api.set("descripcion", interna);
+      const campoColor = api.def.campos.find((c) => /^colores/.test(c.id || ""));
+      if (campoColor && Array.isArray(r.colores) && r.colores.length && !v[campoColor.id]) api.set(campoColor.id, r.colores.join(", "));
+      if (r.tipo && api.def.campos.find((c) => c.id === "tipo")?.opciones?.some?.((o) => o.value === r.tipo)) api.set("tipo", r.tipo);
+      toast("Listo: revisá lo que propuso Gemini antes de guardar.", "ok", 6000);
+    } catch (e) {
+      toast(e.message || e, "aviso", 8000);
+    } finally {
+      b.disabled = false;
+      b.querySelector("span").textContent = "✦ Describir desde la foto";
+    }
+  });
 }
 
 function resumenModelo(m) {
@@ -198,6 +240,7 @@ export async function montarModelos(cont, ctx) {
       titulo: fila ? "Modificar modelo" : "Nuevo modelo",
       valores: fila ? aValores(fila) : { tipo: "fiesta", activo: true },
       ancho: "xl",
+      alMontar: (api) => botonDescribir(ctx, api),
       alGuardar: async (v) => {
         const id = await guardarModelo(ctx, v, fila, unidades);
         toast(fila ? "Modelo guardado." : "Modelo creado. Ahora cargá sus prendas físicas.");

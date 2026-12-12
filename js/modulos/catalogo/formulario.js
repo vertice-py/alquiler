@@ -3,7 +3,7 @@
 import { definirFormulario } from "../../nucleo/formulario.js";
 import { TIPOS_PRENDA, TIPOS_EVENTO, COMPONENTES_TRAJE, ESTADOS_UNIDAD } from "../../config.js";
 
-const fotoPrenda = (ayuda) => ({ tipo: "imagen", ancho: 1, imagen: { ruta: (ctx) => `empresas/${ctx.empresa.id}/imagenes`, formato: "jpeg", maxAncho: 1200, maxAlto: 1600, modulo: "catalogo" }, ayuda });
+const fotoPrenda = (ayuda) => ({ tipo: "imagen", ancho: 1, imagen: { ruta: (ctx) => `empresas/${ctx.empresa.id}/imagenes`, modulo: "catalogo", marcaAgua: true }, ayuda });
 
 const opcionesComponente = [
   { value: "no", label: "No lleva" },
