@@ -7,6 +7,7 @@ import { configMapas, mapasActivos, cargarMaps, enlaceMaps } from "../../nucleo/
 import { configSifen } from "../../nucleo/sifen.js";
 import { FORM_IA, FORM_MAPAS, FORM_INTEGRACION, FORM_EXPORTAR_VERTICE } from "./formulario.js";
 import { configIA, iaDisponible, preguntar } from "./ia.js";
+import { modeloGeminiVigente } from "../../config.js";
 import { EVENTOS, validarIntegracion, paqueteVentasVertice } from "./servicio.js";
 import { ejecutarIntegracion, olvidarIntegraciones } from "./eventos.js";
 
@@ -51,7 +52,7 @@ export default {
     const fIA = renderFormulario(cont.querySelector("[data-ia] [data-f]"), FORM_IA, ctx, ia);
     cont.querySelector("[data-ia] [data-guardar]").addEventListener("click", (ev) => conBoton(ev, async () => {
       const v = fIA.leer();
-      await ctx.guardarParametros("ia", { activa: Boolean(v.activa), modelo: String(v.modelo || "gemini-2.5-flash").trim(), temperatura: Number(v.temperatura) || 0.4 });
+      await ctx.guardarParametros("ia", { activa: Boolean(v.activa), modelo: modeloGeminiVigente(v.modelo), temperatura: Number(v.temperatura) || 0.4 });
       toast("Gemini guardado.");
     }));
     cont.querySelector("[data-probar-ia]").addEventListener("click", (ev) => conBoton(ev, async () => {
