@@ -9,7 +9,7 @@ import { vistaLista } from "../../nucleo/lista.js";
 import { renderFormulario } from "../../nucleo/formulario.js";
 import { abrirModal, insignia, icon, toast, kpis, renderTabla, cargando } from "../../nucleo/ui.js";
 import { esc, fmtFecha, fmtGs } from "../../nucleo/utils.js";
-import { enlaceWhatsApp } from "../../nucleo/whatsapp.js";
+import { enlaceWhatsApp, botonRespuestas, conectarRespuestas } from "../../nucleo/whatsapp.js";
 
 function resumen(c) {
   return `${nombreCompleto(c)} · ${c.documento || ""}`;
@@ -39,7 +39,7 @@ function abrirFicha(ctx, cliente, api) {
         <p class="tenue">${esc(cliente.tipoDocumento === "ruc" ? "RUC" : "CI")} ${esc(cliente.documento || "")} · ${esc(cliente.telefono || "sin teléfono")}</p>
         <div class="chips">${insignia(`Score ${cliente.score ?? "—"} · ${nivel.nombre}`, nivel.tono)}${cliente.listaNegra ? insignia("Lista negra", "error") : ""}${!cliente.ciFrenteId || !cliente.ciDorsoId ? insignia("Falta foto de CI", "aviso") : insignia("CI cargada", "ok")}${cliente.anulado ? insignia("Anulada", "error") : ""}</div>
       </div>
-      <div class="ficha-acciones">${cliente.telefono ? `<a class="btn btn-whatsapp btn-chico" target="_blank" rel="noopener noreferrer" href="${esc(enlaceWhatsApp(cliente.telefono, `Hola ${cliente.nombre || ""}!`))}">${icon("whatsapp")}<span>WhatsApp</span></a>` : ""}</div>
+      <div class="ficha-acciones">${cliente.telefono ? `<a class="btn btn-whatsapp btn-chico" target="_blank" rel="noopener noreferrer" href="${esc(enlaceWhatsApp(cliente.telefono, `Hola ${cliente.nombre || ""}!`))}">${icon("whatsapp")}<span>WhatsApp</span></a>${botonRespuestas(cliente.telefono)}` : ""}</div>
     </div>
     ${kpis([
       { titulo: "Alquileres", valor: String(h.alquileres), icono: "hanger", tono: "info" },
@@ -54,6 +54,7 @@ function abrirFicha(ctx, cliente, api) {
       <button type="button" class="tab" data-tab="historial">${icon("list")}<span>Historial</span></button>
     </div>
     <div data-panel class="ficha-panel"></div>`;
+  conectarRespuestas(cont, ctx, { cliente: cliente.nombre || "" });
   const puedeEditar = ctx.puede("clientes.editar") && !cliente.anulado;
   const modal = abrirModal({ titulo: "Ficha de clienta", ancho: "xl", contenido: cont, acciones: [{ texto: "Cerrar" }] });
   const panel = cont.querySelector("[data-panel]");
