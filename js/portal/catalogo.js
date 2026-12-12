@@ -55,7 +55,7 @@ function pintarCatalogo() {
     <section class="p-hero ${tienda.portadaFoto ? "con-portada" : ""}">
       ${tienda.portadaFoto ? `<img class="p-portada" alt="" data-foto="${esc(tienda.portadaFoto)}">` : ""}
       <div class="p-hero-texto"><h1>${esc(tienda.titulo || "Nuestra colección")}</h1>
-      <p>${esc(tienda.texto || "Elegí tu modelo, mirá la disponibilidad para tu fecha y pedí tu cita de prueba.")}</p></div>
+      <p>${esc(tienda.texto || (tienda.rubro === "caballero" ? "Elegí tu traje, mirá la disponibilidad para tu fecha y pedí tu cita de prueba." : tienda.rubro === "dama" ? "Elegí tu vestido, mirá la disponibilidad para tu fecha y pedí tu cita de prueba." : "Elegí tu modelo, mirá la disponibilidad para tu fecha y pedí tu cita de prueba."))}</p></div>
     </section>
     ${(tienda.galeria || []).length ? `<section class="p-galeria-tienda" aria-label="Galería">${tienda.galeria.map((id) => `<button type="button" class="p-foto-tienda" data-ampliar="${esc(id)}"><img alt="" data-foto="${esc(id)}" loading="lazy"></button>`).join("")}</section>` : ""}
     <section class="p-filtros" aria-label="Filtros">

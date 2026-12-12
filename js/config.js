@@ -16,6 +16,15 @@ export const TIPOS_PRENDA = [
   { value: "accesorio", label: "Accesorio" },
 ];
 
+// Rubro de la tienda: qué ofrece. Ajusta tipos de prenda, medidas, textos del catálogo y el asistente.
+export const RUBROS = [
+  { value: "ambos", label: "Vestidos y trajes", descripcion: "vestidos de fiesta, novias, quinceañeras y trajes de caballero", tipos: null, tipoDefecto: "fiesta" },
+  { value: "dama", label: "Vestidos (fiesta, novias, quinceañeras)", descripcion: "vestidos de fiesta, novias, quinceañeras y madrinas", tipos: ["fiesta", "novia", "quince", "madrina", "graduacion", "accesorio"], tipoDefecto: "fiesta" },
+  { value: "caballero", label: "Trajes de caballero", descripcion: "trajes de caballero para casamientos, graduaciones y eventos", tipos: ["traje", "graduacion", "accesorio"], tipoDefecto: "traje" },
+];
+export const rubroDe = (ctx) => RUBROS.find((r) => r.value === ctx?.params?.general?.rubro) || RUBROS[0];
+export const tiposDelRubro = (ctx) => { const r = rubroDe(ctx); return r.tipos ? TIPOS_PRENDA.filter((t) => r.tipos.includes(t.value)) : TIPOS_PRENDA; };
+
 export const COMPONENTES_TRAJE = [
   { value: "saco", label: "Saco" },
   { value: "pantalon", label: "Pantalón" },
@@ -239,7 +248,8 @@ export const GENERAL_DEFECTO = {
   moneda: "PYG",
   portalActivo: false,
   portalTitulo: "Nuestra colección",
-  portalTexto: "Elegí tu vestido, mirá la disponibilidad para tu fecha y pedí tu cita de prueba.",
+  portalTexto: "Elegí tu modelo, mirá la disponibilidad para tu fecha y pedí tu cita de prueba.",
+  rubro: "ambos",
   whatsappTienda: "",
   horarios: "Lunes a viernes 9:00 a 19:00 · Sábados 9:00 a 13:00",
   probadores: 2,
@@ -287,18 +297,22 @@ export const PARAMETROS_DEFECTO = {
 export const APARIENCIA_DEFECTO = { tema: "claro", densidad: "normal" };
 
 // Medidas de la ficha de la clienta (cm). Configurables más adelante si hiciera falta.
+// grupos: "dama" (vestidos) y/o "caballero" (trajes). En la ficha se elige el tipo de medidas y se ven sólo las que corresponden.
 export const MEDIDAS = [
-  { id: "busto", etiqueta: "Busto" },
-  { id: "bajoBusto", etiqueta: "Bajo busto" },
-  { id: "cintura", etiqueta: "Cintura" },
-  { id: "cadera", etiqueta: "Cadera" },
-  { id: "hombros", etiqueta: "Ancho de hombros" },
-  { id: "talleDelantero", etiqueta: "Talle delantero" },
-  { id: "talleEspalda", etiqueta: "Talle espalda" },
-  { id: "largoTaco", etiqueta: "Largo total con taco" },
-  { id: "alturaTaco", etiqueta: "Altura del taco" },
-  { id: "brazo", etiqueta: "Contorno de brazo" },
-  { id: "largoManga", etiqueta: "Largo de manga" },
-  { id: "cuello", etiqueta: "Cuello (caballero)" },
-  { id: "entrepierna", etiqueta: "Entrepierna (caballero)" },
+  { id: "busto", etiqueta: "Busto", grupos: ["dama"] },
+  { id: "bajoBusto", etiqueta: "Bajo busto", grupos: ["dama"] },
+  { id: "pecho", etiqueta: "Pecho", grupos: ["caballero"] },
+  { id: "cintura", etiqueta: "Cintura", grupos: ["dama", "caballero"] },
+  { id: "cadera", etiqueta: "Cadera", grupos: ["dama", "caballero"] },
+  { id: "hombros", etiqueta: "Ancho de hombros", grupos: ["dama", "caballero"] },
+  { id: "talleDelantero", etiqueta: "Talle delantero", grupos: ["dama"] },
+  { id: "talleEspalda", etiqueta: "Talle espalda", grupos: ["dama"] },
+  { id: "largoTaco", etiqueta: "Largo total con taco", grupos: ["dama"] },
+  { id: "alturaTaco", etiqueta: "Altura del taco", grupos: ["dama"] },
+  { id: "brazo", etiqueta: "Contorno de brazo", grupos: ["dama", "caballero"] },
+  { id: "largoManga", etiqueta: "Largo de manga", grupos: ["dama", "caballero"] },
+  { id: "cuello", etiqueta: "Cuello", grupos: ["caballero"] },
+  { id: "largoSaco", etiqueta: "Largo de saco", grupos: ["caballero"] },
+  { id: "largoPantalon", etiqueta: "Largo de pantalón", grupos: ["caballero"] },
+  { id: "entrepierna", etiqueta: "Entrepierna", grupos: ["caballero"] },
 ];

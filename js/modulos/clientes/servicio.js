@@ -72,7 +72,12 @@ export function duplicado(clientes, datos, idActual = null) {
 }
 
 /** Talle aproximado de vestido (AR/PY) a partir de busto, cintura y cadera en cm. Orientativo. */
-export function talleSugerido({ busto, cintura, cadera } = {}) {
+export function talleSugerido({ busto, cintura, cadera, pecho, cuerpo } = {}) {
+  // Traje: el talle europeo de saco es la mitad del contorno de pecho, redondeado al número par (pecho 100 → 50).
+  if (cuerpo === "caballero") {
+    const p = Number(pecho) || 0;
+    return p ? String(Math.round(p / 4) * 2) : "";
+  }
   const tabla = [
     ["XS", 82, 64, 88], ["S", 88, 70, 94], ["M", 94, 76, 100], ["L", 100, 82, 106], ["XL", 106, 88, 112], ["XXL", 114, 96, 120], ["XXXL", 122, 104, 128],
   ];

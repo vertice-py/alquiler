@@ -6,7 +6,7 @@
 // Requisitos: Plataforma → Integraciones → Gemini activado, y en la consola de Firebase del proyecto:
 // AI Logic → Comenzar → Gemini Developer API. Sin eso, todo degrada con un mensaje claro.
 
-import { IA_DEFECTO, modeloGeminiVigente } from "../../config.js";
+import { IA_DEFECTO, modeloGeminiVigente, rubroDe } from "../../config.js";
 import { obtenerConfigFirebase } from "../../nucleo/firebase-config.js";
 import { recaptchaEnterpriseKey, permiteModoLocal } from "../../nucleo/entorno.js";
 import { asegurarAppCheck, esErrorAppCheck } from "../../nucleo/appcheck.js";
@@ -116,7 +116,7 @@ export async function abrirAsistente(ctx) {
     try {
       const contexto = historial.slice(-6).map((h) => `${h.rol}: ${h.texto}`).join("\n");
       const r = await preguntar(ctx, `${contexto ? `Conversación previa:\n${contexto}\n\n` : ""}Usuario: ${q}`, {
-        sistema: `Sos el asistente de "${ctx.empresa?.nombre || "la tienda"}", una tienda de alquiler y venta de vestidos de fiesta, novias, quinceañeras y trajes en Paraguay. Respondé en español rioplatense, breve y práctico. No inventes datos de clientas ni de la tienda.\n\n${LIMITE_TEMA}`,
+        sistema: `Sos el asistente de "${ctx.empresa?.nombre || "la tienda"}", una tienda de alquiler y venta de ${rubroDe(ctx).descripcion} en Paraguay. Respondé en español rioplatense, breve y práctico. No inventes datos de clientas ni de la tienda.\n\n${LIMITE_TEMA}`,
       });
       historial.push({ rol: "Usuario", texto: q }, { rol: "Asistente", texto: r });
       lista.querySelector("[data-esperando]").outerHTML = `<div class="msg msg-ia">${esc(r).replace(/\n/g, "<br>")}</div>`;
