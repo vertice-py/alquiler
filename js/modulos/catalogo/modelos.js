@@ -8,7 +8,7 @@ import { abrirFormulario } from "../../nucleo/formulario.js";
 import { obtenerImagen } from "../../nucleo/imagen.js";
 import { renderTabla, cargando, estadoVacio, toast, insignia, pedirMotivo, abrirModal, icon, kpis, boton } from "../../nucleo/ui.js";
 import { esc, fmtGs, uid, hoyISO } from "../../nucleo/utils.js";
-import { TIPOS_PRENDA, TIPOS_EVENTO, ESTADOS_UNIDAD } from "../../config.js";
+import { TIPOS_PRENDA, TIPOS_EVENTO, ESTADOS_UNIDAD, rubroDe } from "../../config.js";
 import { traducirError } from "../../nucleo/auth.js";
 
 const nombreTipo = (t) => TIPOS_PRENDA.find((x) => x.value === t)?.label || t || "—";
@@ -238,7 +238,7 @@ export async function montarModelos(cont, ctx) {
   const editar = (fila = null) =>
     abrirFormulario(ctx, FORM_MODELO, {
       titulo: fila ? "Modificar modelo" : "Nuevo modelo",
-      valores: fila ? aValores(fila) : { tipo: "fiesta", activo: true },
+      valores: fila ? aValores(fila) : { tipo: rubroDe(ctx).tipoDefecto, activo: true },
       ancho: "xl",
       alMontar: (api) => botonDescribir(ctx, api),
       alGuardar: async (v) => {
