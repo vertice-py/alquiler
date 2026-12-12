@@ -32,6 +32,14 @@ export const FORM_GENERAL = definirFormulario({
     { id: "portalActivo", etiqueta: "Catálogo web", tipo: "casilla", textoCasilla: "Publicar el catálogo y aceptar pedidos de cita / pre-reservas", ancho: "full", ayuda: "Si está activo, cualquier persona con el enlace del catálogo ve los modelos publicados y su disponibilidad por fecha (sin datos de otras clientas) y puede pedir una cita o pre-reserva. Los pedidos llegan a Operación → Pedidos web y nadie queda reservado hasta que la tienda confirma." },
     { id: "portalTitulo", etiqueta: "Título del catálogo", tipo: "texto", ancho: 2, ayuda: "Título grande de la página pública.\n\nEjemplo: Colección primavera-verano" },
     { id: "portalTexto", etiqueta: "Texto de bienvenida", tipo: "area", ancho: "full", filas: 2, ayuda: "Texto corto bajo el título del catálogo." },
+    { tipo: "titulo", etiqueta: "Marca y redes del catálogo web" },
+    { id: "colorOscuro", etiqueta: "Color principal", tipo: "colorHex", defecto: "#241b1f", ayuda: "Color de la barra superior y de los fondos oscuros del catálogo web. Usá el color dominante de tu marca.\n\nEjemplo: negro #111111" },
+    { id: "colorAcento", etiqueta: "Color de títulos", tipo: "colorHex", defecto: "#6d2a46", ayuda: "Color de los títulos y botones principales del catálogo." },
+    { id: "colorDorado", etiqueta: "Color de detalle", tipo: "colorHex", defecto: "#b8925a", ayuda: "Color de los detalles: botón de sección activa, precios, líneas finas. Un dorado o el segundo color de tu marca.\n\nEjemplo: dorado #c5a467" },
+    { id: "instagram", etiqueta: "Instagram", tipo: "texto", ancho: 2, maxlength: 200, ayuda: "Enlace o usuario de Instagram de la tienda. Aparece como botón en el catálogo web.\n\nEjemplo: https://www.instagram.com/mitienda o @mitienda" },
+    { id: "facebook", etiqueta: "Facebook", tipo: "texto", ancho: 2, maxlength: 200, ayuda: "Enlace de la página de Facebook de la tienda.\n\nEjemplo: https://www.facebook.com/mitienda" },
+    { id: "tiktok", etiqueta: "TikTok", tipo: "texto", ancho: 2, maxlength: 200, ayuda: "Enlace o usuario de TikTok (opcional)." },
+    { id: "sitioWeb", etiqueta: "Otro enlace (sitio web)", tipo: "texto", ancho: 2, maxlength: 200, ayuda: "Sitio web o página de enlaces (opcional). Tiene que empezar con https://" },
     { tipo: "titulo", etiqueta: "Registro" },
     { id: "auditoria", etiqueta: "Auditoría", tipo: "casilla", soloLectura: true, textoCasilla: "Auditoría siempre activa (no se puede desactivar)", ancho: "full", ayuda: "Cada alta, modificación y anulación queda registrada con usuario, fecha y hora del servidor y los valores antes/después. El registro no se puede modificar ni borrar." },
   ],
@@ -41,9 +49,41 @@ export const FORM_GENERAL = definirFormulario({
  * Encabezado del catálogo web: publico/{e}/catalogo/_tienda. Sólo datos de la tienda (nunca del personal ni de clientas).
  * Se publica siempre para que el catálogo muestre "cerrado" cuando se desactiva.
  */
+const HEX = (v, def) => (/^#[0-9a-f]{6}$/i.test(String(v || "")) ? String(v).toLowerCase() : def);
+/** Normaliza una red social: acepta @usuario o un enlace https del propio sitio; cualquier otra cosa se descarta. */
+export function enlaceRed(valor, dominio) {
+  const t = String(valor || "").trim();
+  if (!t) return "";
+  if (/^@?[A-Za-z0-9._-]{2,60}$/.test(t) && dominio) return `https://www.${dominio}/${dominio === "tiktok.com" ? "@" : ""}${t.replace(/^@/, "")}`;
+  try {
+    const u = new URL(t);
+    if (u.protocol !== "https:") return "";
+    if (dominio && !(u.hostname === dominio || u.hostname.endsWith("." + dominio))) return "";
+    return u.href.slice(0, 200);
+  } catch { return ""; }
+}
+
+/** Copia una imagen de empresas/{e}/imagenes a publico/{e}/fotos (si cambió). Devuelve las operaciones y el id publicado. */
+async function opsFotoPublica(ctx, id) {
+  if (!id) return { ops: [], id: "" };
+  const original = await ctx.db.obtener(`empresas/${ctx.empresa.id}/imagenes`, id).catch(() => null);
+  if (!original?.dataUrl || original.anulado) return { ops: [], id: "" };
+  const ruta = ctx.rutaPublica("fotos");
+  const ya = await ctx.db.obtener(ruta, id).catch(() => null);
+  if (ya && !ya.anulado && ya.dataUrl === original.dataUrl) return { ops: [], id };
+  return { ops: [{ ruta, id, doc: { dataUrl: original.dataUrl, ancho: original.ancho || 0, alto: original.alto || 0, mini: original.mini || "", modeloId: "_tienda" } }], id };
+}
+
 export async function publicarTienda(ctx, g) {
   const e = ctx.empresa;
+  const logo = await opsFotoPublica(ctx, e.logoId);
+  const portada = await opsFotoPublica(ctx, g.portadaId);
+  if (logo.ops.length || portada.ops.length) await ctx.db.escribir([...logo.ops, ...portada.ops], { modulo: "configuracion", accion: "catálogo web: logo y portada", resumen: "imágenes de la tienda", sinDetalle: true });
   const doc = {
+    colores: { oscuro: HEX(g.colorOscuro, "#241b1f"), acento: HEX(g.colorAcento, "#6d2a46"), dorado: HEX(g.colorDorado, "#b8925a") },
+    redes: { instagram: enlaceRed(g.instagram, "instagram.com"), facebook: enlaceRed(g.facebook, "facebook.com"), tiktok: enlaceRed(g.tiktok, "tiktok.com"), web: enlaceRed(g.sitioWeb, "") },
+    logoFoto: logo.id,
+    portadaFoto: portada.id,
     nombre: String(e.nombre || "").slice(0, 80),
     titulo: String(g.portalTitulo || "").slice(0, 120),
     texto: String(g.portalTexto || "").slice(0, 600),
@@ -70,7 +110,7 @@ export default {
     const e = ctx.empresa;
     const g = ctx.params.general;
     cont.innerHTML = `<div class="config-bloque"><h3>Empresa</h3><div data-empresa></div><div class="config-logo" data-logo></div></div>
-      <div class="config-bloque"><h3>Parámetros</h3><div data-general></div></div>
+      <div class="config-bloque"><h3>Parámetros</h3><div data-general></div><div class="config-logo" data-portada></div></div>
       <div class="config-pie">${soloVer ? "" : `<button type="button" class="btn btn-primario" data-guardar>${icon("check")}<span>Guardar cambios</span></button>`}</div>
       ${g.portalActivo ? `<p class="ayuda">${icon("link")} Enlace del catálogo para compartir: <a href="${esc(new URL(`portal.html?e=${e.id}`, location.href).href)}" target="_blank" rel="noopener">${esc(new URL(`portal.html?e=${e.id}`, location.href).href)}</a> <button type="button" class="btn btn-secundario btn-chico" data-copiar-enlace>${icon("copy")}<span>Copiar</span></button></p>` : ""}`;
     const fe = renderFormulario(cont.querySelector("[data-empresa]"), FORM_EMPRESA, ctx, { ...e, ruc: e.ruc ? `${e.ruc}${e.dv !== undefined && e.dv !== null && e.dv !== "" ? `-${e.dv}` : ""}` : "" }, { soloLectura: soloVer || !ctx.esAdmin });
@@ -78,6 +118,11 @@ export default {
     await selectorImagen(cont.querySelector("[data-logo]"), {
       ctx, ruta: `empresas/${e.id}/imagenes`, id: e.logoId || "", modulo: "configuracion", titulo: "Logo", ayuda: "Logo para contratos, recibos y catálogo (PNG con fondo transparente queda mejor).", formato: "png", maxAncho: 600, maxAlto: 240, soloLectura: soloVer || !ctx.esAdmin,
       alCambiar: (id) => ctx.guardarEmpresa({ logoId: id }),
+    });
+    let portadaId = g.portadaId || "";
+    await selectorImagen(cont.querySelector("[data-portada]"), {
+      ctx, ruta: `empresas/${e.id}/imagenes`, id: portadaId, modulo: "configuracion", titulo: "Foto de portada del catálogo web", ayuda: "Foto grande que encabeza el catálogo web (horizontal o vertical). Ideal: una foto de la tienda, de la colección o de quien atiende. Se publica al guardar.", formato: "auto", maxAncho: 1400, maxAlto: 1400, soloLectura: soloVer,
+      alCambiar: (id) => { portadaId = id || ""; },
     });
     cont.querySelector("[data-copiar-enlace]")?.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(new URL(`portal.html?e=${e.id}`, location.href).href); toast("Enlace copiado."); } catch { toast("No se pudo copiar: seleccioná el enlace y copialo.", "aviso"); }
@@ -93,6 +138,7 @@ export default {
           await ctx.guardarEmpresa({ ...ve, ruc: r.ruc || "", dv: r.ruc ? r.dv : "" });
         }
         delete vg.auditoria;
+        vg.portadaId = portadaId;
         await ctx.guardarParametros("general", { ...vg, auditoria: true });
         await publicarTienda(ctx, vg);
         toast("Configuración guardada.");
