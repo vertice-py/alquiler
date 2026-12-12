@@ -175,6 +175,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Registro de ejecuciones de integraciones (webhooks, IA, puente): lo crea quien dispara el evento,
+    // con su auditoría en el mismo lote; sólo lo leen quienes ven la Plataforma; nunca se modifica.
+    match /empresas/{e}/integracionesLog/{id} {
+      allow read: if puede(e, 'plataforma.ver');
+      allow create: if miembro(e) && alta() && auditado(e, 'integracionesLog/' + id)
+        && request.resource.data.evento is string && request.resource.data.evento.size() <= 60;
+      allow update, delete: if false;
+    }
+
     // Contadores de numeración: sólo suben.
     match /empresas/{e}/contadores/{serie} {
       allow read: if miembro(e);

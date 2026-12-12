@@ -155,6 +155,35 @@ await caso("vendedora no anula facturas", false, lote(V, "E1", [{ ruta: "empresa
 await caso("vendedora (caja.crear) crea cobro con factura", true, lote(V, "E1", [{ ruta: "empresas/E1/cobros/c9", clave: "cobros/c9", nuevo: true, datos: { monto: 10, facturaId: "f3" } }, { ruta: "empresas/E1/facturas/f3", clave: "facturas/f3", nuevo: true, datos: { total: 10 } }], "vend@x.com"));
 await caso("entregas devuelve stock (sólo campo stock)", true, lote(V, "E1", [{ ruta: "empresas/E1/productos/p0", clave: "productos/p0", datos: { stock: { s1: 4 } } }], "vend@x.com"));
 await caso("vendedora no cambia precio por efecto lateral", false, lote(V, "E1", [{ ruta: "empresas/E1/productos/p0", clave: "productos/p0", datos: { precioVenta: 9 } }], "vend@x.com"));
+// ---- Plataforma: integraciones, registro de ejecuciones, imágenes, configuración y copias entre ambientes ----
+await caso("vendedora no crea conectores", false, lote(V, "E1", [{ ruta: "empresas/E1/integraciones/w1", clave: "integraciones/w1", nuevo: true, datos: { nombre: "Hook", url: "https://x.com" } }], "vend@x.com"));
+await caso("admin crea conector", true, lote(A, "E1", [{ ruta: "empresas/E1/integraciones/w1", clave: "integraciones/w1", nuevo: true, datos: { nombre: "Hook", url: "https://x.com", evento: "reserva.confirmada" } }], "a@x.com"));
+await caso("vendedora lee conectores (para disparar eventos)", true, getDoc(doc(V, "empresas/E1/integraciones/w1")));
+await caso("extraño no lee conectores", false, getDoc(doc(X, "empresas/E1/integraciones/w1")));
+await caso("vendedora registra ejecución auditada", true, lote(V, "E1", [{ ruta: "empresas/E1/integracionesLog/l1", clave: "integracionesLog/l1", nuevo: true, datos: { evento: "reserva.confirmada", exito: true } }], "vend@x.com"));
+await caso("registro sin auditoría → rechazado", false, setDoc(doc(V, "empresas/E1/integracionesLog/l2"), { evento: "x", _creadoPor: "vend@x.com" }));
+await caso("registro con evento demasiado largo → rechazado", false, lote(V, "E1", [{ ruta: "empresas/E1/integracionesLog/l3", clave: "integracionesLog/l3", nuevo: true, datos: { evento: "x".repeat(80) } }], "vend@x.com"));
+await caso("registro no se modifica", false, lote(A, "E1", [{ ruta: "empresas/E1/integracionesLog/l1", clave: "integracionesLog/l1", datos: { exito: false } }], "a@x.com"));
+await caso("registro no se borra", false, deleteDoc(doc(A, "empresas/E1/integracionesLog/l1")));
+await caso("vendedora no lee el registro", false, getDocs(collection(V, "empresas/E1/integracionesLog")));
+await caso("admin lee el registro", true, getDocs(collection(A, "empresas/E1/integracionesLog")));
+await caso("extraño no escribe en el registro", false, lote(X, "E1", [{ ruta: "empresas/E1/integracionesLog/l4", clave: "integracionesLog/l4", nuevo: true, datos: { evento: "x" } }], "extrano@x.com"));
+await caso("admin guarda foto con su miniatura en el índice", true, lote(A, "E1", [{ ruta: "empresas/E1/imagenes/i1", clave: "imagenes/i1", nuevo: true, datos: { dataUrl: "data:image/webp;base64,AA", mini: "data:image/webp;base64,A" } }, { ruta: "empresas/E1/imagenesIndice/i1", clave: "imagenesIndice/i1", nuevo: true, datos: { mini: "data:image/webp;base64,A", bytes: 1 } }], "a@x.com"));
+await caso("lectura no escribe el índice de imágenes", false, lote(L, "E1", [{ ruta: "empresas/E1/imagenesIndice/i2", clave: "imagenesIndice/i2", nuevo: true, datos: { mini: "x" } }], "lect@x.com"));
+await caso("taller no escribe originales de fotos", false, lote(T, "E1", [{ ruta: "empresas/E1/imagenesOriginales/i1", clave: "imagenesOriginales/i1", nuevo: true, datos: { dataUrl: "x" } }], "taller@x.com"));
+await caso("admin configura imágenes, sesión y Maps", true, lote(A, "E1", [
+  { ruta: "empresas/E1/config/imagenes", clave: "config/imagenes", nuevo: true, datos: { valor: { maxLado: 1600, marcaAgua: { activa: true, texto: "@t" } } } },
+  { ruta: "empresas/E1/config/sesion", clave: "config/sesion", nuevo: true, datos: { valor: { inactividadMin: 15 } } },
+  { ruta: "empresas/E1/config/mapas", clave: "config/mapas", nuevo: true, datos: { valor: { activo: true, clave: "AIzaPrueba" } } },
+], "a@x.com"));
+await caso("vendedora no cambia la sesión ni Maps", false, lote(V, "E1", [{ ruta: "empresas/E1/config/sesion", clave: "config/sesion", datos: { valor: { inactividadMin: 480 } } }], "vend@x.com"));
+await caso("extraño no lee la configuración (clave de Maps)", false, getDoc(doc(X, "empresas/E1/config/mapas")));
+await caso("admin general crea empresa al copiar a sandbox", true, lote(S, "E3", [{ ruta: "empresas/E3", clave: "empresa", nuevo: true, datos: { nombre: "Copia" } }], "tu_correo@gmail.com"));
+await caso("admin general fija contador en la copia", true, setDoc(doc(S, "empresas/E3/contadores/reserva"), { proximo: 120 }));
+await caso("contador no baja al restaurar", false, setDoc(doc(A, "empresas/E1/contadores/reserva"), { proximo: 3 }));
+await caso("admin de una empresa no crea otra empresa", false, lote(A, "E4", [{ ruta: "empresas/E4", clave: "empresa", nuevo: true, datos: { nombre: "X" } }], "a@x.com"));
+await caso("catálogo público con miniaturas sin sellos de personal", true, lote(A, "E1", [{ ruta: "publico/E1/catalogo/m1", clave: "publico/catalogo/m1", datos: { minis: ["data:image/webp;base64,A"], fotos: ["i1"] } }], "a@x.com"));
+
 await env.cleanup();
 console.log(resultados.join("\n"));
 const fallas = resultados.filter((r) => r.startsWith("FALLA")).length;
