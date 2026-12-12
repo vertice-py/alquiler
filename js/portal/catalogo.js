@@ -5,6 +5,7 @@ import { conectar, libreEnFecha, tallesLibres, unidadesPorTalle } from "./datos.
 import { formularioSolicitud } from "./solicitud.js";
 import { vistaSeguimiento } from "./seguimiento.js";
 import { esc, fmtGs, fmtFecha } from "../nucleo/utils.js";
+import { enlaceMaps } from "../nucleo/mapas.js";
 
 const TIPOS = { fiesta: "Fiesta", novia: "Novia", quince: "Quinceañera", madrina: "Madrina / cortejo", graduacion: "Graduación", traje: "Traje de caballero", accesorio: "Accesorio" };
 const raiz = document.getElementById("portal");
@@ -23,6 +24,11 @@ async function foto(id) {
   const p = conexion.obtener("fotos", id).then((d) => (d && !d.anulado && String(d.dataUrl || "").startsWith("data:image/") ? d.dataUrl : "")).catch(() => "");
   fotosCache.set(id, p);
   return p;
+}
+// Listados: miniatura que viene en el mismo documento del modelo (no se descarga la foto grande).
+function miniatura(m) {
+  const u = (m.minis || [])[0] || "";
+  return String(u).startsWith("data:image/") ? u : "";
 }
 async function ponerFotos(cont) {
   for (const img of cont.querySelectorAll("img[data-foto]")) {
@@ -66,7 +72,7 @@ function pintarCatalogo() {
     const g = raiz.querySelector("[data-grilla]");
     g.innerHTML = lista.length
       ? lista.map((m) => `<article class="p-tarjeta" data-m="${esc(m.id)}" tabindex="0" role="button" aria-label="${esc(m.nombre)}">
-          <div class="p-foto"><img alt="${esc(m.nombre)}" data-foto="${esc((m.fotos || [])[0] || "")}" loading="lazy"></div>
+          <div class="p-foto">${miniatura(m) ? `<img alt="${esc(m.nombre)}" src="${esc(miniatura(m))}" loading="lazy">` : `<img alt="${esc(m.nombre)}" data-foto="${esc((m.fotos || [])[0] || "")}" loading="lazy">`}</div>
           <div class="p-info"><h3>${esc(m.nombre)}</h3><p>${esc(TIPOS[m.tipo] || m.tipo || "")}${(m.colores || []).length ? ` · ${esc(m.colores.slice(0, 3).join(", "))}` : ""}</p>
           <p class="p-precio">${m.precioDesde ? `desde ${esc(fmtGs(m.precioDesde))}` : "Consultar precio"}</p>
           ${filtros.fecha ? `<p class="p-talles">Talles libres: ${esc(tallesLibres(m, filtros.fecha).join(", ") || "—")}</p>` : `<p class="p-talles">Talles: ${esc(Object.keys(unidadesPorTalle(m)).join(", ") || "—")}</p>`}</div>
@@ -164,7 +170,17 @@ async function iniciar() {
     document.title = `${tienda.nombre} · Catálogo`;
   }
   if (tienda.horarios) document.querySelector("[data-tienda-horarios]").textContent = tienda.horarios;
-  document.querySelector("[data-tienda-pie]").textContent = [tienda.nombre, tienda.direccion, tienda.whatsapp && `WhatsApp ${tienda.whatsapp}`].filter(Boolean).join(" · ");
+    document.querySelector("[data-tienda-pie]").textContent = [tienda.nombre, tienda.direccionLocal || tienda.direccion, tienda.whatsapp && `WhatsApp ${tienda.whatsapp}`].filter(Boolean).join(" · ");
+    const llegar = enlaceMaps({ direccion: tienda.direccionLocal || tienda.direccion || "", lat: tienda.lat, lng: tienda.lng });
+    if (llegar) {
+      const a = document.createElement("a");
+      a.href = llegar;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "p-llegar";
+      a.textContent = "Cómo llegar (Google Maps)";
+      document.querySelector("[data-tienda-pie]").after(a);
+    }
   if (tienda.activo === false) {
     raiz.innerHTML = `<p class="p-vacio">El catálogo web de ${esc(tienda.nombre || "esta tienda")} no está disponible en este momento.${tienda.whatsapp ? ` Escribinos por WhatsApp al ${esc(tienda.whatsapp)}.` : ""}</p>`;
     return;
