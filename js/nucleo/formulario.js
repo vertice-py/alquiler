@@ -11,7 +11,7 @@ import { abrirModal, opciones, icon, toast } from "./ui.js";
 
 const REGISTRO = new Map();
 
-export const TIPOS_CAMPO = ["texto", "numero", "dinero", "fecha", "fechahora", "hora", "seleccion", "casilla", "area", "telefono", "email", "ci", "ruc", "imagen", "busqueda", "color", "titulo", "ubicacion"];
+export const TIPOS_CAMPO = ["texto", "numero", "dinero", "fecha", "fechahora", "hora", "seleccion", "casilla", "area", "telefono", "email", "ci", "ruc", "imagen", "busqueda", "color", "colorHex", "titulo", "ubicacion"];
 
 /**
  * Define (y registra) un formulario.
