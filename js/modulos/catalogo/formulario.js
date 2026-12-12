@@ -1,7 +1,7 @@
 // Formularios de prendas: modelo (lo que se ve en el catálogo) y unidad física (cada prenda con su QR).
 
 import { definirFormulario } from "../../nucleo/formulario.js";
-import { TIPOS_PRENDA, TIPOS_EVENTO, COMPONENTES_TRAJE, ESTADOS_UNIDAD } from "../../config.js";
+import { TIPOS_PRENDA, TIPOS_EVENTO, COMPONENTES_TRAJE, ESTADOS_UNIDAD, tiposDelRubro, rubroDe } from "../../config.js";
 
 const fotoPrenda = (ayuda) => ({ tipo: "imagen", ancho: 1, imagen: { ruta: (ctx) => `empresas/${ctx.empresa.id}/imagenes`, modulo: "catalogo", marcaAgua: true }, ayuda });
 
@@ -19,7 +19,7 @@ export const FORM_MODELO = definirFormulario({
     { tipo: "titulo", etiqueta: "Identificación" },
     { id: "codigo", etiqueta: "Código del modelo", tipo: "texto", maxlength: 20, mayusculas: true, obligatorioDefecto: true, ayuda: "Código corto que identifica al MODELO (no a cada prenda física). Cada unidad física tiene después su propio código QR.\n\nEjemplo: SIRENA-ROJO" },
     { id: "nombre", etiqueta: "Nombre", tipo: "texto", ancho: 2, maxlength: 80, obligatorioBase: true, ayuda: "Nombre con el que se muestra en el sistema y en el catálogo web.\n\nEjemplo: Vestido sirena con pedrería" },
-    { id: "tipo", etiqueta: "Tipo de prenda", tipo: "seleccion", obligatorioBase: true, opciones: TIPOS_PRENDA, defecto: "fiesta", ayuda: "Define los días que se bloquean antes y después del evento (Configuración → Buffers) y el prefijo del código QR.\n\n- Novia y quinceañera: bloqueos largos y plan de pruebas.\n- Traje: se arma por piezas (saco, pantalón, etc.)." },
+    { id: "tipo", etiqueta: "Tipo de prenda", tipo: "seleccion", obligatorioBase: true, opciones: (ctx, v) => { const t = tiposDelRubro(ctx); return v?.tipo && !t.some((x) => x.value === v.tipo) ? [...t, ...TIPOS_PRENDA.filter((x) => x.value === v.tipo)] : t; }, defecto: (ctx) => rubroDe(ctx).tipoDefecto, ayuda: "Los tipos que aparecen dependen del rubro de la tienda (Configuración → Empresa y general). Define los días que se bloquean antes y después del evento (Configuración → Buffers) y el prefijo del código QR.\n\n- Novia y quinceañera: bloqueos largos y plan de pruebas.\n- Traje: se arma por piezas (saco, pantalón, etc.)." },
     { id: "disenador", etiqueta: "Diseñador / marca", tipo: "texto", maxlength: 60, ayuda: "Quién lo diseñó o la marca. Ej.: Pronovias, diseño propio." },
     { id: "evento", etiqueta: "Ideal para", tipo: "seleccion", opciones: TIPOS_EVENTO, ayuda: "Tipo de evento principal. Sirve para filtrar el catálogo." },
     { id: "coloresTexto", etiqueta: "Colores", tipo: "texto", ancho: 2, maxlength: 120, ayuda: "Colores en los que existe este modelo, separados por coma. El color exacto de cada prenda se carga en la unidad.\n\nEjemplo: rojo vino, azul noche" },
