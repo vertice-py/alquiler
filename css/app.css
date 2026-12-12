@@ -379,3 +379,63 @@ button.tablero-item:hover, button.tablero-item:focus-visible { background: var(-
 .cita-retiro { border-left-color: var(--oro); }
 .cita-devolucion { border-left-color: var(--ok); }
 .cita.estado-cancelada, .cita.estado-ausente { opacity: 0.55; }
+/* === plataforma: ambientes, sesión, mapas, imágenes, integraciones, IA === */
+.franja-sandbox { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 12px; background: #f2b632; color: #2b1d00; font-weight: 600; font-size: .86rem; letter-spacing: .02em; }
+.franja-sandbox .ico { width: 16px; height: 16px; }
+.app.con-franja { min-height: calc(100vh - 32px); }
+.aviso-sesion { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: rgba(20, 12, 16, .45); }
+.aviso-sesion-caja { display: flex; align-items: center; gap: 16px; max-width: 520px; margin: 16px; padding: 20px 22px; border-radius: var(--radio); background: var(--superficie); border: 1px solid var(--borde); box-shadow: 0 18px 50px rgba(0, 0, 0, .25); }
+.aviso-sesion-caja > .ico { width: 30px; height: 30px; color: var(--aviso); flex: none; }
+.aviso-sesion-caja p { margin: 4px 0 0; color: var(--tenue); }
+.input-ubicacion { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.input-ubicacion input[type="text"] { flex: 1 1 220px; min-width: 0; }
+.ubicacion-estado { flex-basis: 100%; color: var(--ok); font-size: .78rem; }
+.ubicacion-estado:empty { display: none; }
+.mapa { width: 100%; height: 360px; border-radius: var(--radio-chico); border: 1px solid var(--borde); background: var(--fondo); margin: 10px 0; }
+.mapa-ruta { height: 420px; }
+.mapa-chico { height: 220px; }
+.mapa-buscar { display: flex; gap: 8px; }
+.mapa-buscar input { flex: 1; }
+.lista-paradas { margin: 8px 0 14px; padding-left: 22px; display: grid; gap: 6px; }
+.lista-paradas small { color: var(--tenue); }
+.plataforma-dos { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 22px; align-items: start; }
+.vista-marca { position: sticky; top: 76px; padding: 12px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); text-align: center; }
+.vista-marca-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.vista-marca small { display: block; margin-top: 6px; }
+.vista-marca canvas { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: var(--radio-chico); box-shadow: 0 6px 20px rgba(0, 0, 0, .12); }
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin-top: 10px; }
+.galeria-item { margin: 0; border: 1px solid var(--borde); border-radius: var(--radio-chico); overflow: hidden; background: var(--superficie); cursor: zoom-in; }
+.galeria-item img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.galeria-item figcaption { padding: 4px 6px; font-size: .74rem; color: var(--tenue); line-height: 1.25; }
+.galeria-sin { display: grid; place-items: center; aspect-ratio: 3 / 4; color: var(--tenue); }
+.imagen-completa { display: block; max-width: 100%; max-height: 75vh; margin: 0 auto; }
+.titulo-seccion { margin: 26px 0 6px; font-size: 1.05rem; }
+.tarjetas-plataforma { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+.tarjetas-plataforma .card h3 { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+.tarjetas-plataforma .pasos { margin: 6px 0 12px; padding-left: 20px; }
+.datos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.dato { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--borde); border-radius: var(--radio-chico); background: var(--superficie); }
+.dato span { color: var(--tenue); font-size: .8rem; }
+.opciones-copia { display: grid; gap: 6px; margin: 10px 0; }
+.dif-config { margin: 8px 0; border: 1px solid var(--borde); border-radius: var(--radio-chico); padding: 6px 10px; }
+.dif-config summary { cursor: pointer; }
+.tabla-chica { width: 100%; font-size: .82rem; margin-top: 6px; border-collapse: collapse; }
+.tabla-chica th, .tabla-chica td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.bloque-integracion { padding: 4px 0 18px; margin-bottom: 18px; border-bottom: 1px solid var(--borde); }
+.bloque-integracion h3 { display: flex; align-items: center; gap: 8px; }
+.pre-chico { max-height: 60vh; overflow: auto; font-size: .78rem; white-space: pre-wrap; word-break: break-word; }
+.btn-ia { font-size: 1.05rem; color: var(--oro, var(--acento)); }
+.boton-ia-form { margin: 0 0 10px; }
+.panel-ia { visibility: hidden; position: fixed; top: 0; right: 0; bottom: 0; z-index: 90; width: min(420px, 100vw); display: flex; flex-direction: column; background: var(--superficie); border-left: 1px solid var(--borde); box-shadow: -12px 0 40px rgba(0, 0, 0, .16); transform: translateX(105%); transition: transform .2s ease, visibility .2s; }
+.panel-ia.abierto { transform: none; visibility: visible; }
+.panel-ia-cab { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 14px 16px; border-bottom: 1px solid var(--borde); }
+.panel-ia-cab small { grid-column: 1; color: var(--tenue); }
+.panel-ia-cab .btn-icon { grid-row: 1 / span 2; grid-column: 2; }
+.panel-ia-mensajes { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.panel-ia .msg { padding: 9px 12px; border-radius: 12px; max-width: 92%; line-height: 1.4; font-size: .92rem; }
+.panel-ia .msg-yo { align-self: flex-end; background: var(--acento); color: #fff; }
+.panel-ia .msg-ia { align-self: flex-start; background: var(--fondo); border: 1px solid var(--borde); }
+.panel-ia .msg-error { align-self: flex-start; color: var(--error); }
+.panel-ia-form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--borde); }
+.panel-ia-form textarea { flex: 1; resize: vertical; }
+@media (max-width: 860px) { .plataforma-dos { grid-template-columns: 1fr; } .vista-marca { position: static; } }
