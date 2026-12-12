@@ -197,6 +197,9 @@ function pantallaLogin() {
     ${motivo ? `<div class="alerta alerta-info">${icon("clock")}<span>${esc(motivo)}</span></div>` : ""}
     <p class="acceso-texto">Ingresá con la cuenta que te habilitó la administración de la tienda.</p>
     <button class="btn btn-google btn-bloque" id="btn-login">${local ? icon("eye") : LOGO_GOOGLE}<span>${local ? "Entrar en modo local" : "Ingresar con Google"}</span></button>
+    ${local ? "" : `<details class="acceso-correo"><summary>¿Tu correo no es de Google (iCloud, Outlook, Yahoo…)?</summary>
+      <form id="form-enlace" class="acceso-enlace"><input type="email" name="email" required autocomplete="email" placeholder="tu correo" aria-label="Correo"><button class="btn btn-secundario">${icon("mail")}<span>Enviarme un enlace</span></button></form>
+      <p class="acceso-pie">Te llega un enlace para entrar sin contraseña. Abrilo en este mismo navegador.</p></details>`}
     <p class="acceso-pie">${local ? "Modo local · los datos se guardan sólo en este navegador" : "Acceso restringido · cada acción queda registrada en la auditoría"}</p>
     ${permiteModoLocal() ? `<button class="btn btn-fantasma btn-chico" id="btn-cambiar">${icon("settings")}<span>Cambiar modo (sólo en esta PC de desarrollo)</span></button>` : ""}`);
   raiz.querySelector("#btn-login").addEventListener("click", async (e) => {
@@ -204,6 +207,18 @@ function pantallaLogin() {
     b.disabled = true;
     try {
       await estado.auth.ingresar();
+    } catch (err) {
+      toast(err.message || err, "error", 7000);
+      b.disabled = false;
+    }
+  });
+  raiz.querySelector("#form-enlace")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const b = e.currentTarget.querySelector("button");
+    b.disabled = true;
+    try {
+      const correo = await estado.auth.enviarEnlace(e.currentTarget.email.value);
+      e.currentTarget.innerHTML = `<div class="alerta alerta-info">${icon("check")}<span>Listo: revisá <strong>${esc(correo)}</strong> (también la carpeta de correo no deseado) y abrí el enlace en este navegador.</span></div>`;
     } catch (err) {
       toast(err.message || err, "error", 7000);
       b.disabled = false;
@@ -556,6 +571,10 @@ async function arrancar() {
   }
   db.iniciar({ modo, fb: estado.fb });
   estado.auth = crearAuth(modo, estado.fb);
+  if (estado.auth.completarEnlace) {
+    estado.auth.completarEnlace(async () => prompt("Para terminar de ingresar, escribí el correo al que te llegó el enlace:"))
+      .catch((err) => toast(err.message || err, "error", 8000));
+  }
   estado.auth.alCambiar(async (u) => {
     estado.usuario = u;
     if (!u) return pantallaLogin();
