@@ -32,6 +32,8 @@ export async function conectarProduccion() {
   if (prd) return prd;
   if (!configuracionValida(firebaseConfigProduccion)) throw new Error("Falta la configuración de producción en entorno.js.");
   const fb = await iniciarFirebase(firebaseConfigProduccion, "prd");
+  // La sesión de producción queda guardada en el navegador: se espera a que Firebase la recupere antes de pedir otra.
+  await fb.auth.authStateReady?.();
   let u = fb.auth.currentUser;
   if (!u) {
     const prov = new fb.authMod.GoogleAuthProvider();
