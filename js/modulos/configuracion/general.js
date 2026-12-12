@@ -72,12 +72,15 @@ export default {
     cont.innerHTML = `<div class="config-bloque"><h3>Empresa</h3><div data-empresa></div><div class="config-logo" data-logo></div></div>
       <div class="config-bloque"><h3>Parámetros</h3><div data-general></div></div>
       <div class="config-pie">${soloVer ? "" : `<button type="button" class="btn btn-primario" data-guardar>${icon("check")}<span>Guardar cambios</span></button>`}</div>
-      ${g.portalActivo ? `<p class="ayuda">${icon("link")} Enlace del catálogo: <a href="portal.html?e=${esc(e.id)}" target="_blank" rel="noopener">portal.html?e=${esc(e.id)}</a></p>` : ""}`;
+      ${g.portalActivo ? `<p class="ayuda">${icon("link")} Enlace del catálogo para compartir: <a href="${esc(new URL(`portal.html?e=${e.id}`, location.href).href)}" target="_blank" rel="noopener">${esc(new URL(`portal.html?e=${e.id}`, location.href).href)}</a> <button type="button" class="btn btn-secundario btn-chico" data-copiar-enlace>${icon("copy")}<span>Copiar</span></button></p>` : ""}`;
     const fe = renderFormulario(cont.querySelector("[data-empresa]"), FORM_EMPRESA, ctx, { ...e, ruc: e.ruc ? `${e.ruc}${e.dv !== undefined && e.dv !== null && e.dv !== "" ? `-${e.dv}` : ""}` : "" }, { soloLectura: soloVer || !ctx.esAdmin });
     const fg = renderFormulario(cont.querySelector("[data-general]"), FORM_GENERAL, ctx, { ...g, auditoria: true }, { soloLectura: soloVer });
     await selectorImagen(cont.querySelector("[data-logo]"), {
       ctx, ruta: `empresas/${e.id}/imagenes`, id: e.logoId || "", modulo: "configuracion", titulo: "Logo", ayuda: "Logo para contratos, recibos y catálogo (PNG con fondo transparente queda mejor).", formato: "png", maxAncho: 600, maxAlto: 240, soloLectura: soloVer || !ctx.esAdmin,
       alCambiar: (id) => ctx.guardarEmpresa({ logoId: id }),
+    });
+    cont.querySelector("[data-copiar-enlace]")?.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(new URL(`portal.html?e=${e.id}`, location.href).href); toast("Enlace copiado."); } catch { toast("No se pudo copiar: seleccioná el enlace y copialo.", "aviso"); }
     });
     cont.querySelector("[data-guardar]")?.addEventListener("click", async (ev) => {
       const b = ev.currentTarget;
