@@ -4,7 +4,7 @@
 // Modo local (pruebas en la misma PC): lee y escribe el localStorage del sistema ("va:datos").
 
 import { obtenerConfigFirebase, FIREBASE_SDK } from "../nucleo/firebase-config.js";
-import { permiteModoLocal } from "../nucleo/entorno.js";
+import { permiteModoLocal, TIENDA_POR_DEFECTO } from "../nucleo/entorno.js";
 
 const CLAVE_LOCAL = "va:datos";
 export const CAMPOS_SOLICITUD = ["tipo", "nombre", "telefono", "email", "modeloId", "modeloNombre", "talle", "fechaEvento", "evento", "preferenciaCita", "mensaje"];
@@ -36,7 +36,9 @@ function empresaLocal(datos) {
 
 export async function conectar() {
   const params = new URLSearchParams(location.search);
-  let empresa = (params.get("e") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
+  const limpiar = (v) => String(v || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60);
+  // Orden: el enlace (?e=), la tienda por defecto de este ambiente, y la última empresa abierta en esta PC.
+  let empresa = limpiar(params.get("e")) || limpiar(TIENDA_POR_DEFECTO) || limpiar(localStorage.getItem("va:empresa"));
   const cfg = obtenerConfigFirebase();
   // Modo local sólo en la PC del desarrollador (mismo criterio que la aplicación).
   const local = permiteModoLocal() && localStorage.getItem("va:modo") === "local";

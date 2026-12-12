@@ -157,7 +157,7 @@ async function iniciar() {
   raiz.innerHTML = '<p class="p-cargando">Cargando la colección…</p>';
   try {
     conexion = await conectar();
-    if (!conexion.empresa) throw new Error("Falta el código de la tienda en el enlace (…/portal.html?e=…).");
+    if (!conexion.empresa) throw new Error("Este enlace no indica qué tienda mostrar. Pedile a la tienda su enlace del catálogo (está en Configuración → Empresa y general).");
     const docs = await conexion.listar("catalogo");
     tienda = docs.find((d) => d.id === "_tienda") || {};
     modelos = docs.filter((d) => !d.id.startsWith("_") && d.activo !== false && !d.anulado).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
