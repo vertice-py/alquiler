@@ -17,6 +17,7 @@ const PESTANAS = [
   ["politicas", () => import("./politicas.js")],
   ["textos", () => import("./textos.js")],
   ["plantillas", () => import("./plantillas.js")],
+  ["respuestas", () => import("./respuestas.js")],
   ["estados", () => import("./estados.js")],
   ["sifen", () => import("./sifen.js")],
 ];
