@@ -4,7 +4,7 @@
 import { abrirCita } from "../agenda/citas.js";
 import { encabezado, renderTabla, insignia, cargando, icon, estadoVacio, toast, pedirMotivo, abrirModal } from "../../nucleo/ui.js";
 import { esc, fmtFecha, fmtFechaHora } from "../../nucleo/utils.js";
-import { enlaceWhatsApp } from "../../nucleo/whatsapp.js";
+import { enlaceWhatsApp, botonRespuestas, conectarRespuestas } from "../../nucleo/whatsapp.js";
 import { traducirError } from "../../nucleo/auth.js";
 
 export const TIPOS_SOLICITUD = { cita: "Pedido de cita", prereserva: "Pre-reserva", consulta: "Consulta" };
@@ -70,11 +70,12 @@ export default {
           ${s.motivoRechazo ? `<dt>Motivo de rechazo</dt><dd>${esc(s.motivoRechazo)}</dd>` : ""}
         </dl>
         <div class="fila-botones">
-          ${s.telefono ? `<a class="btn btn-whatsapp btn-chico" target="_blank" rel="noopener noreferrer" href="${esc(enlaceWhatsApp(s.telefono, `Hola ${s.nombre || ""}! Te escribimos de ${ctx.empresa?.nombre || ""} por tu pedido en nuestro catálogo.`))}">${icon("whatsapp")}<span>Escribirle</span></a>` : ""}
+          ${s.telefono ? `<a class="btn btn-whatsapp btn-chico" target="_blank" rel="noopener noreferrer" href="${esc(enlaceWhatsApp(s.telefono, `Hola ${s.nombre || ""}! Te escribimos de ${ctx.empresa?.nombre || ""} por tu pedido en nuestro catálogo.`))}">${icon("whatsapp")}<span>Escribirle</span></a>${botonRespuestas(s.telefono)}` : ""}
           ${nueva && puede ? `<button type="button" class="btn btn-secundario btn-chico" data-x="cita">${icon("clock")}<span>Agendar cita</span></button>` : ""}
           ${nueva && puede && ctx.puede("reservas.crear") ? `<button type="button" class="btn btn-primario btn-chico" data-x="reserva">${icon("calendar")}<span>Crear reserva</span></button>` : ""}
           ${nueva && puede ? `<button type="button" class="btn btn-peligro btn-chico" data-x="rechazar">${icon("ban")}<span>Rechazar</span></button>` : ""}
         </div>`;
+      conectarRespuestas(caja, ctx, { cliente: s.nombre || "" });
       const m = abrirModal({ titulo: TIPOS_SOLICITUD[s.tipo] || "Pedido web", ancho: "md", contenido: caja, acciones: [{ texto: "Cerrar" }] });
       caja.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", async () => {
         try {
