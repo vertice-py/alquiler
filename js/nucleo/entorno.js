@@ -53,7 +53,7 @@ export const recaptchaEnterpriseKey = RECAPTCHA_ENTERPRISE[ENTORNO];
 
 // Tienda que muestra el catálogo público cuando el enlace no trae ?e=… (así …/alquiler/portal.html abre directo).
 // El código no es secreto: es el mismo que va en el enlace que se comparte con las clientas.
-export const TIENDA_POR_DEFECTO = { produccion: "37fe5d549fe5438e9d23", sandbox: "" }[ENTORNO];
+export const TIENDA_POR_DEFECTO = { produccion: "37fe5d549fe5438e9d23", sandbox: "37fe5d549fe5438e9d23" }[ENTORNO];
 
 /** URL base del sitio de cada ambiente (para leer version.json y enlazar). */
 export function urlEntorno(entorno) {
