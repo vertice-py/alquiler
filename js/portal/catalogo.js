@@ -57,6 +57,7 @@ function pintarCatalogo() {
       <div class="p-hero-texto"><h1>${esc(tienda.titulo || "Nuestra colección")}</h1>
       <p>${esc(tienda.texto || "Elegí tu modelo, mirá la disponibilidad para tu fecha y pedí tu cita de prueba.")}</p></div>
     </section>
+    ${(tienda.galeria || []).length ? `<section class="p-galeria-tienda" aria-label="Galería">${tienda.galeria.map((id) => `<button type="button" class="p-foto-tienda" data-ampliar="${esc(id)}"><img alt="" data-foto="${esc(id)}" loading="lazy"></button>`).join("")}</section>` : ""}
     <section class="p-filtros" aria-label="Filtros">
       <label>Fecha de tu evento<input type="date" data-f="fecha" min="${hoy()}" value="${esc(filtros.fecha)}"></label>
       <label>Talle<select data-f="talle"><option value="">Todos</option>${talles.map((t) => `<option ${t === filtros.talle ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
@@ -66,6 +67,21 @@ function pintarCatalogo() {
     <p class="p-cuenta" data-cuenta></p>
     <section class="p-grilla" data-grilla></section>`;
   ponerFotos(raiz.querySelector(".p-hero"));
+  const gal = raiz.querySelector(".p-galeria-tienda");
+  if (gal) {
+    ponerFotos(gal);
+    gal.querySelectorAll("[data-ampliar]").forEach((b) => b.addEventListener("click", async () => {
+      const url = await foto(b.dataset.ampliar);
+      if (!url) return;
+      const d = document.createElement("dialog");
+      d.className = "p-visor";
+      d.innerHTML = `<img alt="" src="${esc(url)}"><button type="button" aria-label="Cerrar">✕</button>`;
+      document.body.appendChild(d);
+      d.addEventListener("close", () => d.remove());
+      d.addEventListener("click", () => d.close());
+      d.showModal();
+    }));
+  }
   const pintarGrilla = () => {
     const lista = visibles();
     raiz.querySelector("[data-cuenta]").textContent = filtros.fecha
@@ -221,7 +237,7 @@ async function iniciar() {
   }
   if (tienda.horarios) document.querySelector("[data-tienda-horarios]").textContent = tienda.horarios;
     document.querySelector("[data-tienda-pie]").textContent = [tienda.nombre, tienda.direccionLocal || tienda.direccion, tienda.whatsapp && `WhatsApp ${tienda.whatsapp}`].filter(Boolean).join(" · ");
-    const llegar = enlaceMaps({ direccion: tienda.direccionLocal || tienda.direccion || "", lat: tienda.lat, lng: tienda.lng });
+    const llegar = httpsSeguro(tienda.mapsUrl || "") || enlaceMaps({ direccion: tienda.direccionLocal || tienda.direccion || "", lat: tienda.lat, lng: tienda.lng });
     if (llegar) {
       const a = document.createElement("a");
       a.href = llegar;
