@@ -126,6 +126,13 @@ Series: `reserva, garantia, ordenTaller, recibo, venta, cita, entrega, factura, 
 - Escribe sólo `publico/{e}/solicitudes/{id}` con estos campos exactos: `tipo ("cita"|"prereserva"|"consulta"), nombre (2-80), telefono (6-20), email?, modeloId?, modeloNombre?, talle?, fechaEvento? (YYYY-MM-DD), evento?, preferenciaCita?, mensaje? (≤600), estado: "nueva", creada: serverTimestamp()`. Sólo funciona si `config/general.valor.portalActivo` es true.
 - Seguimiento: `publico/{e}/seguimiento/{codigo}` (código de 10 caracteres + últimos 4 de la CI como id) con sólo estado y fechas.
 
+## 6 bis. Plataforma: imágenes, ubicaciones, eventos y sesión
+- **Imágenes** (`nucleo/imagen.js`): `procesarConConfig(ctx, archivo, { marcaAgua, privada, maxLado })` → `{ grande, mini, original?, conMarca, formato }` (WebP, ≤ 600 KB, miniatura 320 px); `guardarImagen(ctx, ruta, img, { nombre, idAnterior, modulo })` escribe en un lote la imagen y, si es `empresas/{e}/imagenes`, su índice liviano `imagenesIndice` (y el original sin marca en `imagenesOriginales` si la empresa lo pide). Listados: `obtenerMiniatura(ctx, ruta, id)`; detalle: `obtenerImagen`. En formularios, `imagen: { marcaAgua: true }` sólo en fotos para mostrar (catálogo); nunca en `imagenesPrivadas`. El módulo que guarde imágenes necesita `"imagenes+", "imagenesIndice+"` en `afecta`.
+- **Ubicación**: campo `tipo: "ubicacion"` (dirección + botón Mapa). Guarda el texto en el campo y las coordenadas en `<campo>Lat` / `<campo>Lng`. Mapas y enlaces: `nucleo/mapas.js` (`elegirUbicacion`, `mapaParadas`, `enlaceMaps`, `enlaceRuta`); sin clave degrada a enlaces.
+- **Eventos para integraciones**: después de guardar, `dispararEvento(ctx, "reserva.confirmada", datos)` de `modulos/plataforma/eventos.js` (no bloquea ni lanza errores; queda en `integracionesLog`). Datos mínimos: número, fechas, montos, nombre.
+- **Ambiente**: `ctx.entorno` / `ctx.esSandbox` (de `nucleo/entorno.js`). Nunca leer configuración de Firebase de otro lado.
+- **Sesión**: no hace falta nada en los módulos; `nucleo/sesion.js` cierra sola la sesión.
+
 ## 7. Verificar antes de entregar
 1. `node --check` de cada archivo.
 2. Modo local (`.claude/launch.json` → "alquiler", puerto 5521): probar el circuito, sin errores en consola.

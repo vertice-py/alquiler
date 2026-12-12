@@ -31,7 +31,7 @@ js/modulos/<modulo>/        UNA CARPETA POR MÓDULO
   [otros].js                pantallas secundarias del módulo (detalle, imprimir, etc.)
 js/portal/                  catalogo.js, solicitud.js, seguimiento.js
 herramientas/generar-reglas.mjs   genera firestore.rules desde js/modulos.js
-herramientas/sifen-puente/        copia del puente de contable (origen vertice-py.github.io)
+herramientas/puente/        copia del puente de contable (origen vertice-py.github.io)
 firestore.rules  firebase.json  .firebaserc  README.md  MANUAL.md (manual de usuario)
 ```
 
@@ -82,7 +82,7 @@ Además: outlet, vendida, baja, perdida. Una unidad sólo puede salir si está l
 - Garantía: **no se factura**; recibo interno; pasivo; se devuelve o se aplica a daños (al aplicarla se factura el cargo por daño).
 - Seña: configurable `facturarSena: "alCobrar" (defecto) | "alRetiro"`. Con "alCobrar": FE por la seña y FE por el saldo al retiro. Si se cancela y se devuelve: NCE de la FE de la seña. Si se retiene como penalidad: queda la FE original.
 - Pagaré a la vista por valor de reposición + contrato de locación, imprimibles para firma física (textos editables en configuración).
-- SIFEN: FE (iTiDE 1) y NCE (iTiDE 5) vía puente local (copiar `herramientas/sifen-puente` de contable). Sin puente: factura preimpresa/autoimpresor con timbrado.
+- SIFEN: FE (iTiDE 1) y NCE (iTiDE 5) vía puente local (copiar `herramientas/puente` de contable). Sin puente: factura preimpresa/autoimpresor con timbrado.
 
 ## 8. Convenciones
 - Español en nombres y textos. Montos en guaraníes enteros (utils.redondear). Fechas ISO `YYYY-MM-DD`.

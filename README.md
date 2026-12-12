@@ -28,7 +28,7 @@ Reglas fiscales que aplica:
 - HTML + JavaScript en módulos ES, sin compilación ni dependencias de npm en el navegador.
 - Firebase Authentication (Google) y Cloud Firestore (plan Spark, sin Cloud Functions ni Storage). Las imágenes se guardan comprimidas en Firestore.
 - Publicación en GitHub Pages.
-- **Modo local** para probar sin Firebase: los datos quedan sólo en ese navegador (`localStorage`, clave `va:datos`).
+- **Modo local** para probar sin Firebase: los datos quedan sólo en ese navegador (`localStorage`, clave `va:datos`). Existe **sólo** en la PC de desarrollo (localhost, 127.0.0.1, *.localhost, *.test): publicado no hay forma de activarlo ni de cambiar la conexión desde la pantalla.
 
 ## Estructura
 
@@ -41,20 +41,20 @@ js/config.js          valores por defecto de todos los parámetros
 js/nucleo/            base de datos auditada, formularios con ayuda, permisos, numeración, QR, WhatsApp, SIFEN, impresión
 js/modulos/<módulo>/  index.js (pantalla) · formulario.js (campos con ayuda) · servicio.js (reglas de negocio) · otros
 js/portal/            catálogo público
-herramientas/         generar-reglas.mjs, pruebas-reglas.mjs, pruebas-facturacion.mjs, sifen-puente/
+herramientas/         generar-reglas.mjs, pruebas-reglas.mjs, pruebas-facturacion.mjs, puente/
 ARQUITECTURA.md · CONVENCIONES.md · MODELO.md   documentación técnica para programar
 ```
 
 ## Puesta en marcha
 
 1. **Firebase** (proyecto `vertice-alquiler`): Authentication con Google habilitado y el dominio `vertice-py.github.io` autorizado; Firestore en modo producción.
-2. Copiá la configuración web del proyecto en `js/nucleo/firebase-config.js`.
+2. Copiá la configuración web de cada proyecto (producción y sandbox) en `js/nucleo/entorno.js`.
 3. Reglas de seguridad:
    ```
    node herramientas/generar-reglas.mjs
    ```
    genera `firestore.rules` desde `js/modulos.js`. En el repositorio el administrador inicial figura como `tu_correo@gmail.com`: antes de publicar las reglas en la consola de Firebase reemplazalo por el correo real (no lo subas al repositorio público).
-4. Publicá en GitHub Pages (rama `main`, carpeta raíz).
+4. Publicá en GitHub Pages: **Settings → Pages → Source: GitHub Actions** (flujo `.github/workflows/pages.yml`). Creá la rama `sandbox` desde `main` para el ambiente de pruebas.
 5. Ingresá con el correo administrador, creá la empresa y completá **Configuración**: sucursales, numeración y timbrado, tarifas, políticas, textos del contrato y del pagaré, y usuarios.
 
 ### Pruebas
@@ -72,11 +72,11 @@ En modo local, `localStorage["va:traza"]` guarda qué colecciones escribió cada
 
 ### Proyecto Firebase
 
-`js/nucleo/firebase-config.js` y `.firebaserc` apuntan al proyecto `vertice-alquiler` (la configuración web no es secreta: la seguridad está en las reglas). Las reglas con el correo real del administrador se generan con `node herramientas/generar-reglas.mjs <correo>` (crea `reglas-consola.rules`, ignorado por git) y se pegan en la consola de Firebase.
+`js/nucleo/entorno.js` y `.firebaserc` apuntan a los proyectos `vertice-alquiler` (producción) y `vertice-alquiler-sb` (sandbox) (la configuración web no es secreta: la seguridad está en las reglas). Las reglas con el correo real del administrador se generan con `node herramientas/generar-reglas.mjs <correo>` (crea `reglas-consola.rules`, ignorado por git) y se pegan en la consola de Firebase.
 
 ## Facturación electrónica (SIFEN)
 
-Emitir documentos electrónicos exige el certificado digital de la empresa (archivo .p12 y conexión con certificado de cliente), que no puede estar en un navegador. Por eso se usa el **puente SIFEN** (`herramientas/sifen-puente`), un pequeño servidor Node que corre en una PC de la tienda, guarda el certificado y firma y envía los documentos. Ver `herramientas/sifen-puente/LEEME.md`.
+Emitir documentos electrónicos exige el certificado digital de la empresa (archivo .p12 y conexión con certificado de cliente), que no puede estar en un navegador. Por eso se usa el **puente SIFEN** (`herramientas/puente`), un pequeño servidor Node que corre en una PC de la tienda, guarda el certificado y firma y envía los documentos. Ver `herramientas/puente/LEEME.md`.
 
 - Configuración → SIFEN: modo "puente", dirección del puente (por defecto `http://localhost:8787`), ambiente de pruebas o producción, actividad económica y datos del establecimiento.
 - Al emitir, el sistema guarda **antes de enviar** el CDC calculado y el documento exacto, con estado "enviando". Si el navegador se cierra o se corta la conexión, el botón **Consultar SIFEN** pregunta por ese CDC y deja la factura aprobada o pendiente para reenviar el mismo documento. Así nunca queda una factura aprobada en SIFEN que el sistema no conozca.
@@ -93,6 +93,24 @@ Emitir documentos electrónicos exige el certificado digital de la empresa (arch
 - **Catálogo público**: lee sólo una copia sin datos de personas (`publico/{e}/catalogo`) y sólo puede **crear** pedidos con campos y largos fijos (`publico/{e}/solicitudes`), sin leerlos.
 - **Navegador**: política de seguridad de contenido (CSP) estricta, sin scripts externos salvo Firebase, y todo texto de la base se escapa antes de mostrarse.
 - La clave del puente SIFEN se guarda aparte (`empresas/{e}/secretos/sifen`) y sólo la leen los roles que facturan.
+
+## Plataforma (sólo administración)
+
+Menú **Sistema → Plataforma** (`js/modulos/plataforma/`, una pestaña por archivo):
+
+- **Ambiente** (`ambiente.js`): producción = raíz del sitio (`https://vertice-py.github.io/alquiler/`, rama `main`); sandbox = `…/alquiler/sandbox/` (rama `sandbox`), con su propio proyecto Firebase (`vertice-alquiler-sb`). Producción se publica desde la rama `main` y el sandbox desde la rama `sandbox` (en `…/sandbox/`), con el flujo `.github/workflows/pages.yml` (GitHub → **Settings → Pages → Source: GitHub Actions**). La carpeta `herramientas/`, la documentación y los archivos de configuración del repositorio no se publican. El ambiente se detecta por la ruta (`js/nucleo/entorno.js`); el sandbox muestra una franja ámbar y `[SB]` en la pestaña.
+  - *Promover código*: el flujo de GitHub Actions `.github/workflows/promover.yml` (Run workflow escribiendo `PROMOVER`, con la sesión de GitHub del admin) comprueba la sintaxis de la rama `sandbox`, la une en `main` y vuelve a publicar. El sistema no guarda tokens de GitHub. Los cambios nuevos se suben siempre a la rama `sandbox`.
+  - *Refrescar el sandbox con datos de producción* (sólo desde el sandbox y sólo el administrador general): segunda sesión de Firebase contra producción, copia por lotes de 400 con auditoría, **anonimización** opcional (nombres, CI, teléfonos, direcciones; sin fotos de cédulas ni firmas), estimación de lecturas/escrituras contra el límite diario del plan Spark (50.000/20.000) y reanudación.
+  - *Pasar configuración del sandbox a producción*: sólo secciones de configuración (roles, campos obligatorios, tarifas, políticas, textos, plantillas, imágenes, sesión, Maps, IA…), nunca SIFEN, contadores ni datos; muestra diferencias y escribe auditado en producción.
+- **Copias de seguridad** (`copias.js`): exportar ahora (JSON con SHA-256), enlace a la copia nocturna cifrada del repositorio privado `vertice-py/respaldos`, y **restaurar sólo en el sandbox**.
+- **App Check (Gemini):** Firebase exige App Check para usar Firebase AI Logic. Cada ambiente trae su clave de sitio de reCAPTCHA Enterprise (pública) en `js/nucleo/entorno.js` y App Check se inicia antes de la primera consulta a Gemini. Firestore y Authentication no lo exigen, así que si reCAPTCHA falla el sistema sigue funcionando y sólo la IA muestra un aviso. En `localhost` se usa el modo depuración: la primera vez el navegador muestra en la consola un *App Check debug token* que hay que registrar en Firebase → App Check → Apps → Administrar tokens de depuración.
+- **Integraciones** (`integraciones.js`, `ia.js`, `eventos.js`):
+  - *Gemini* con **Firebase AI Logic** (SDK web 12, backend Gemini Developer API): sin clave en el navegador. Asistente lateral (✦) y «Describir desde la foto» en los modelos. Paso único en la consola: *AI Logic → Comenzar → Gemini Developer API*.
+  - *Google Maps*: clave de navegador cargada por el admin (restringirla a `https://vertice-py.github.io/*` y a Maps JavaScript API + Geocoding API). Campo de formulario `ubicacion` (dirección + lat/lng) en clientas, sucursales y delivery; «Ruta del día» en Entregas con enlace de recorrido; «Cómo llegar» en el catálogo web. Sin clave, todo funciona con enlaces a Google Maps.
+  - *Webhooks por evento* (`reserva.confirmada`, `entrega.salida`, `entrega.devolucion`, `factura.emitida`, `cobro.registrado`): por el **puente** (`herramientas/puente`, `POST /proxy` con lista blanca de hosts y secretos sólo en su `config.json`) o directo (sólo dominios permitidos por la CSP). Cada ejecución queda en `integracionesLog` (sólo se crea, auditada).
+  - *Enviar a Vértice ERP / Contable*: paquete `vertice-paquete` con las facturas y notas de crédito del período.
+- **Imágenes** (`imagenes.js`, núcleo `js/nucleo/imagen.js`): WebP, lado mayor configurable (1600 px), imagen grande ≤ 600 KB en su documento, miniatura de 320 px en el índice `imagenesIndice` y en el documento del modelo publicado (los listados nunca bajan la grande), marca de agua opcional (texto o logo, posición o mosaico, opacidad, tamaño) con vista previa; nunca en cédulas, firmas ni evidencias; galería con peso total y «Reprocesar».
+- **Sesión** (`sesion.js`, núcleo `js/nucleo/sesion.js`): cierre automático por inactividad (30 min por defecto, aviso 1 min antes con «Seguir conectado») y por duración máxima (12 h); cierra Firebase, limpia lo que hay en memoria y se sincroniza entre pestañas.
 
 ## Limitaciones de la versión actual
 

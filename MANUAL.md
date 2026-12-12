@@ -22,7 +22,8 @@ Guía paso a paso para el personal de la tienda. Cada tarea dice **dónde** se h
 13. [Pedidos web](#13-pedidos-web)
 14. [Tablero del día y reportes](#14-tablero-del-día-y-reportes)
 15. [Configuración: campos obligatorios y permisos](#15-configuración-campos-obligatorios-y-permisos)
-16. [Preguntas frecuentes](#16-preguntas-frecuentes)
+16. [Plataforma: sandbox, copias, integraciones, fotos y sesión](#16-plataforma-sandbox-copias-integraciones-fotos-y-sesión)
+17. [Preguntas frecuentes](#17-preguntas-frecuentes)
 
 ---
 
@@ -169,7 +170,28 @@ Cada reporte se imprime o se exporta a **CSV** (se abre con Excel).
 
 Otras pestañas: datos de la empresa, sucursales, numeración y timbrado, tarifas y temporadas, colchones (días antes y después) por tipo de prenda, penalidades y tabla de daños, políticas (seña, cambio de fecha, cancelación, exclusividad), textos de contrato y pagaré, plantillas de WhatsApp, estados de las prendas y SIFEN.
 
-## 16. Preguntas frecuentes
+## 16. Plataforma: sandbox, copias, integraciones, fotos y sesión
+
+Lo maneja sólo la administración (**Sistema → Plataforma**).
+
+**Sandbox (para probar sin miedo).** Es una copia del sistema en `…/alquiler/sandbox/` (franja amarilla arriba) con su propia base de datos. Ahí se prueban cambios de configuración o versiones nuevas.
+1. Para practicar con datos reales: en el sandbox, *Plataforma → Ambiente → Refrescar el sandbox con datos de producción*, dejá marcado **Anonimizar** y tocá *Copiar*.
+2. Si una configuración quedó bien en el sandbox: *Pasar configuración del sandbox a producción*, revisá las diferencias y confirmá.
+3. Para publicar una versión nueva probada: *Abrir «Promover» en GitHub* → **Run workflow**.
+
+**Copias de seguridad.** Se hacen solas todas las noches (cifradas). Para tener una copia en tu PC: *Copias de seguridad → Exportar*. Guardala en un lugar seguro: tiene datos personales. Restaurar se hace sólo en el sandbox.
+
+**Fotos y marca de agua.** En *Imágenes* elegís el tamaño máximo y si las fotos del catálogo llevan tu marca (texto o logo). La vista previa muestra cómo queda. Las fotos se achican solas al subirlas (una foto de 7 MB queda en unos 150 KB). Para aplicar la configuración a fotos viejas: *Reprocesar*. Las cédulas y firmas nunca llevan marca.
+
+**Google Maps.** Con la clave cargada en *Integraciones*, al lado de cada dirección aparece **Mapa** para ubicarla exacto, y en *Entregas → Ruta del día* el chofer recibe el recorrido en Google Maps. Sin clave, se usan enlaces a Google Maps.
+
+**Gemini.** Activado en *Integraciones*, el botón ✦ abre el asistente (redactar mensajes, ideas para el catálogo…) y en cada modelo aparece **Describir desde la foto**. Revisá siempre lo que propone antes de guardar.
+
+**Avisos a otros sistemas (webhooks).** En *Integraciones → Conectores* elegís un evento (por ejemplo «Reserva confirmada») y la dirección del otro sistema. Con **Probar** ves si responde; abajo queda el registro de cada envío.
+
+**Cierre de sesión automático.** Si nadie usa el sistema durante 30 minutos (configurable en *Sesión*), aparece un aviso un minuto antes con **Seguir conectado**; si no se toca, la sesión se cierra en todas las pestañas. Después de 12 horas hay que volver a ingresar igual.
+
+## 17. Preguntas frecuentes
 - **¿Por qué no puedo borrar?** Para que haya registro de todo. Anulá con un motivo.
 - **Me equivoqué en una factura.** Si no tiene nota de crédito y (si es electrónica) tiene menos de 48 h, anulala y emití otra. Si no, nota de crédito.
 - **La garantía, ¿se factura?** No. Si se aplica a un daño, se factura el cargo por daño.

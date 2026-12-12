@@ -89,6 +89,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Registro de ejecuciones de integraciones (webhooks, IA, puente): lo crea quien dispara el evento,
+    // con su auditoría en el mismo lote; sólo lo leen quienes ven la Plataforma; nunca se modifica.
+    match /empresas/{e}/integracionesLog/{id} {
+      allow read: if puede(e, 'plataforma.ver');
+      allow create: if miembro(e) && alta() && auditado(e, 'integracionesLog/' + id)
+        && request.resource.data.evento is string && request.resource.data.evento.size() <= 60;
+      allow update, delete: if false;
+    }
+
     // Contadores de numeración: sólo suben.
     match /empresas/{e}/contadores/{serie} {
       allow read: if miembro(e);
@@ -187,12 +196,30 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // imagenes — dueño: catalogo; efectos de: entregas
+    // imagenes — dueño: catalogo; efectos de: entregas, configuracion, plataforma
     match /empresas/{e}/imagenes/{id} {
       allow read: if miembro(e);
-      allow create: if (puedeAlguno(e, ['entregas.crear', 'entregas.editar', 'catalogo.crear', 'catalogo.editar'])) && alta() && auditado(e, 'imagenes/' + id);
-      allow update: if (puedeAlguno(e, anula() ? ['entregas.anular', 'entregas.editar', 'catalogo.anular', 'catalogo.editar'] : ['entregas.crear', 'entregas.editar', 'catalogo.crear', 'catalogo.editar']))
+      allow create: if (puedeAlguno(e, ['entregas.crear', 'entregas.editar', 'catalogo.crear', 'catalogo.editar', 'configuracion.editar'])) && alta() && auditado(e, 'imagenes/' + id);
+      allow update: if (puedeAlguno(e, anula() ? ['entregas.anular', 'entregas.editar', 'catalogo.anular', 'catalogo.editar', 'configuracion.editar', 'plataforma.editar'] : ['entregas.crear', 'entregas.editar', 'catalogo.crear', 'catalogo.editar', 'configuracion.editar', 'plataforma.editar']))
         && modificacion() && auditado(e, 'imagenes/' + id);
+      allow delete: if false;
+    }
+
+    // imagenesIndice — dueño: catalogo; efectos de: entregas, configuracion, plataforma
+    match /empresas/{e}/imagenesIndice/{id} {
+      allow read: if miembro(e);
+      allow create: if (puedeAlguno(e, ['entregas.crear', 'entregas.editar', 'catalogo.crear', 'catalogo.editar', 'configuracion.editar', 'plataforma.editar'])) && alta() && auditado(e, 'imagenesIndice/' + id);
+      allow update: if (puedeAlguno(e, anula() ? ['entregas.anular', 'entregas.editar', 'catalogo.anular', 'catalogo.editar', 'configuracion.editar', 'plataforma.editar'] : ['entregas.crear', 'entregas.editar', 'catalogo.crear', 'catalogo.editar', 'configuracion.editar', 'plataforma.editar']))
+        && modificacion() && auditado(e, 'imagenesIndice/' + id);
+      allow delete: if false;
+    }
+
+    // imagenesOriginales — dueño: catalogo; efectos de: plataforma
+    match /empresas/{e}/imagenesOriginales/{id} {
+      allow read: if miembro(e);
+      allow create: if (puedeAlguno(e, ['catalogo.crear', 'catalogo.editar', 'plataforma.editar'])) && alta() && auditado(e, 'imagenesOriginales/' + id);
+      allow update: if (puedeAlguno(e, anula() ? ['catalogo.anular', 'catalogo.editar', 'plataforma.editar'] : ['catalogo.crear', 'catalogo.editar', 'plataforma.editar']))
+        && modificacion() && auditado(e, 'imagenesOriginales/' + id);
       allow delete: if false;
     }
 
@@ -202,6 +229,15 @@ service cloud.firestore {
       allow create: if (puedeAlguno(e, ['entregas.crear', 'entregas.editar', 'clientes.crear', 'clientes.editar'])) && alta() && auditado(e, 'imagenesPrivadas/' + id);
       allow update: if (puedeAlguno(e, anula() ? ['entregas.anular', 'entregas.editar', 'clientes.anular', 'clientes.editar'] : ['entregas.crear', 'entregas.editar', 'clientes.crear', 'clientes.editar', 'clientes.aprobar']))
         && modificacion() && auditado(e, 'imagenesPrivadas/' + id);
+      allow delete: if false;
+    }
+
+    // integraciones — dueño: plataforma; efectos de: —
+    match /empresas/{e}/integraciones/{id} {
+      allow read: if miembro(e);
+      allow create: if (puedeAlguno(e, ['plataforma.editar'])) && alta() && auditado(e, 'integraciones/' + id);
+      allow update: if (puedeAlguno(e, anula() ? ['plataforma.editar'] : ['plataforma.editar']))
+        && modificacion() && auditado(e, 'integraciones/' + id);
       allow delete: if false;
     }
 
