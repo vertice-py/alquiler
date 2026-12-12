@@ -1,74 +1,38 @@
-// Configuración del proyecto Firebase de Vértice Alquiler (no es secreta: la seguridad está en las reglas).
-// Proyecto vertice-alquiler. Para usar otro proyecto, reemplazá estos valores (o dejá "TU_…" y la app ofrece pegarlos).
-export const firebaseConfig = {
-  apiKey: "AIzaSyCmWuEf3Xr0byiz8BRho1rODNt1hjAdL5g",
-  authDomain: "vertice-alquiler.firebaseapp.com",
-  projectId: "vertice-alquiler",
-  storageBucket: "vertice-alquiler.firebasestorage.app",
-  messagingSenderId: "977257743720",
-  appId: "1:977257743720:web:0538885fe37fc82a8202dd",
-};
+// Conexión con Firebase. La configuración (no secreta: la seguridad está en las reglas) sale de entorno.js
+// según el ambiente (Producción o Sandbox). No se puede cambiar desde la pantalla ni pegar otra.
+import { firebaseConfig, configuracionValida } from "./entorno.js";
+
+export { firebaseConfig, configuracionValida };
 export const FIREBASE_SDK = "https://www.gstatic.com/firebasejs/10.14.1";
 
-const CLAVE_LOCAL = "va:firebaseConfig";
-
-export function configuracionValida(cfg) {
-  return Boolean(
-    cfg &&
-      cfg.apiKey &&
-      cfg.projectId &&
-      cfg.appId &&
-      !String(cfg.apiKey).startsWith("TU_") &&
-      !String(cfg.appId).startsWith("TU_")
-  );
-}
-
+/** Configuración del ambiente actual, o null si todavía no está completa (p. ej. sandbox sin proyecto). */
 export function obtenerConfigFirebase() {
-  if (configuracionValida(firebaseConfig)) return firebaseConfig;
-  try {
-    const guardada = JSON.parse(localStorage.getItem(CLAVE_LOCAL) || "null");
-    if (configuracionValida(guardada)) return guardada;
-  } catch {
-    localStorage.removeItem(CLAVE_LOCAL);
-  }
-  return null;
+  return configuracionValida(firebaseConfig) ? firebaseConfig : null;
 }
 
-export function guardarConfigFirebase(texto) {
-  const limpio = String(texto)
-    .replace(/^[\s\S]*?firebaseConfig\s*=\s*/, "")
-    .replace(/;?\s*$/, "")
-    .trim();
-  let cfg;
-  try {
-    cfg = JSON.parse(limpio);
-  } catch {
-    cfg = JSON.parse(limpio.replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/,\s*}/g, "}"));
-  }
-  if (!configuracionValida(cfg)) throw new Error("La configuración no tiene apiKey, projectId y appId válidos.");
-  localStorage.setItem(CLAVE_LOCAL, JSON.stringify(cfg));
-  return cfg;
-}
-
-export function borrarConfigFirebase() {
-  localStorage.removeItem(CLAVE_LOCAL);
-}
-
-export async function iniciarFirebase(cfg) {
+/**
+ * Inicia una app de Firebase. nombre permite una segunda instancia (p. ej. "prd" para leer producción
+ * desde el sandbox) con su propia sesión.
+ */
+export async function iniciarFirebase(cfg, nombre = "") {
   const [appMod, authMod, fsMod] = await Promise.all([
     import(`${FIREBASE_SDK}/firebase-app.js`),
     import(`${FIREBASE_SDK}/firebase-auth.js`),
     import(`${FIREBASE_SDK}/firebase-firestore.js`),
   ]);
-  const app = appMod.initializeApp(cfg);
+  const existente = nombre ? appMod.getApps().find((a) => a.name === nombre) : null;
+  const app = existente || (nombre ? appMod.initializeApp(cfg, nombre) : appMod.initializeApp(cfg));
   const auth = authMod.getAuth(app);
   let firestore;
-  try {
-    firestore = fsMod.initializeFirestore(app, {
-      localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager() }),
-    });
-  } catch {
-    firestore = fsMod.getFirestore(app);
+  if (nombre) firestore = fsMod.getFirestore(app);
+  else {
+    try {
+      firestore = fsMod.initializeFirestore(app, {
+        localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager() }),
+      });
+    } catch {
+      firestore = fsMod.getFirestore(app);
+    }
   }
   return { app, auth, firestore, authMod, fsMod };
 }

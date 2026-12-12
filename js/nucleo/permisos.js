@@ -32,6 +32,8 @@ export function crearPermisos(estado) {
     if (!col) return false;
     if (col === "empresa" || col === "usuarios") return false; // sólo administradores
     if (col === "config" || col === "sucursales" || col === "secretos") return puede("configuracion.editar");
+    // Registro de ejecuciones de integraciones: lo escribe quien dispara el evento (cualquier usuario de la empresa).
+    if (col === "integracionesLog") return accion === "crear";
     // Dueño o módulo con efecto lateral sobre la colección (ver "afecta" en js/modulos.js).
     // Los campos permitidos a un efecto lateral los controlan las reglas de Firestore.
     const efectos = EFECTOS_DE_COLECCION[col] || [];

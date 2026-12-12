@@ -317,6 +317,12 @@ export const db = {
     invalidar("accesos");
   },
 
+  // Copias entre ambientes y restauración de respaldos: fija un contador (sólo sube; lo controlan las reglas).
+  async escribirContador(empresaId, serie, proximo) {
+    await adaptador.escribirSinAuditoria(`empresas/${empresaId}/contadores`, serie, { proximo: Math.max(2, Math.trunc(Number(proximo) || 0)) }, false);
+    invalidar(`empresas/${empresaId}/contadores`);
+  },
+
   // Utilidad para pruebas y respaldos en modo local.
   exportarLocal() {
     return localStorage.getItem(CLAVE_LOCAL) || "{}";
@@ -326,5 +332,43 @@ export const db = {
     return [...TRAZA.values()].map((t) => ({ ...t, campos: [...t.campos].sort() }));
   },
 };
+
+/**
+ * Acceso a OTRO proyecto de Firebase (p. ej. producción leída desde el sandbox, o el sandbox escrito desde
+ * producción) con la misma auditoría en lote. fb = resultado de iniciarFirebase(cfg, "prd"); usuario = { email, nombre }
+ * de la sesión en ESE proyecto. No aplica los permisos del navegador: los controla el otro proyecto con sus reglas.
+ */
+export function crearAccesoRemoto(fb, usuario) {
+  const ad = crearAdaptadorFirestore(fb);
+  return {
+    listar: (ruta, opciones = {}) => ad.listar(ruta, opciones),
+    obtener: (ruta, id) => ad.obtener(ruta, id),
+    async escribir(ops, meta = {}) {
+      const anteriores = new Map();
+      for (const o of ops) if (o.id) anteriores.set(`${o.ruta}/${o.id}`, await ad.obtener(o.ruta, o.id).catch(() => null));
+      const lote = armarLoteAuditado(ops, meta, { usuario, anteriores });
+      await ad.lote(lote.operaciones);
+      return lote.ids;
+    },
+    escribirContador: (empresaId, serie, proximo) => ad.escribirSinAuditoria(`empresas/${empresaId}/contadores`, serie, { proximo: Math.max(2, Math.trunc(Number(proximo) || 0)) }, false),
+    escribirAcceso: (email, doc) => ad.escribirSinAuditoria("accesos", String(email).toLowerCase(), doc, true),
+    // Lectura paginada por id (para copiar colecciones grandes sin pasar el límite de memoria).
+    async pagina(ruta, despuesDe = null, limite = 400) {
+      const f = fb.fsMod;
+      const r = [f.orderBy(f.documentId()), f.limit(limite)];
+      if (despuesDe) r.splice(1, 0, f.startAfter(despuesDe));
+      const snap = await f.getDocs(f.query(f.collection(fb.firestore, ruta), ...r));
+      return snap.docs.map((d) => {
+        const out = { ...d.data(), id: d.id };
+        for (const [k, v] of Object.entries(out)) if (v && typeof v.toDate === "function") out[k] = v.toDate().toISOString();
+        return out;
+      });
+    },
+    async contar(ruta) {
+      const f = fb.fsMod;
+      try { return (await f.getCountFromServer(f.collection(fb.firestore, ruta))).data().count; } catch { return null; }
+    },
+  };
+}
 
 export { AHORA, uid };

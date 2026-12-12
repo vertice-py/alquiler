@@ -1,7 +1,7 @@
 // Facturación electrónica SIFEN (e-Kuatia).
 // - Lo que funciona sin servidor: leer el CDC (44 dígitos), leer el QR del KuDE e importar el XML del documento.
 // - Consultar un CDC en línea o emitir documentos requiere el certificado digital de la empresa (mTLS + firma XML),
-//   que no puede vivir en el navegador: se hace a través del "puente SIFEN" (herramientas/sifen-puente).
+//   que no puede vivir en el navegador: se hace a través del "puente SIFEN" (herramientas/puente).
 import { SIFEN_DEFECTO, TIPOS_DE_SIFEN } from "../config.js";
 import { calcularDV } from "./utils.js";
 

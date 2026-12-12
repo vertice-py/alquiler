@@ -11,7 +11,7 @@ import { abrirModal, opciones, icon, toast } from "./ui.js";
 
 const REGISTRO = new Map();
 
-export const TIPOS_CAMPO = ["texto", "numero", "dinero", "fecha", "fechahora", "hora", "seleccion", "casilla", "area", "telefono", "email", "ci", "ruc", "imagen", "busqueda", "color", "titulo"];
+export const TIPOS_CAMPO = ["texto", "numero", "dinero", "fecha", "fechahora", "hora", "seleccion", "casilla", "area", "telefono", "email", "ci", "ruc", "imagen", "busqueda", "color", "titulo", "ubicacion"];
 
 /**
  * Define (y registra) un formulario.
@@ -92,6 +92,12 @@ function htmlControl(ctx, def, c, v, valores, soloLectura) {
       return `<input type="text" inputmode="numeric" autocomplete="off" ${comunes} value="${esc(valor)}" maxlength="${c.maxlength || 12}">`;
     case "ruc":
       return `<div class="input-ruc"><input type="text" autocomplete="off" ${comunes} value="${esc(valor)}"><span class="ruc-dv" data-dv-de="${esc(c.id)}"></span></div>`;
+    case "ubicacion": {
+      // Dirección escrita + coordenadas (campoLat / campoLng) que se eligen en el mapa (Google Maps, si está configurado).
+      const la = valores[`${c.id}Lat`] ?? "";
+      const ln = valores[`${c.id}Lng`] ?? "";
+      return `<div class="input-ubicacion"><input type="text" ${comunes} value="${esc(valor)}" ${c.maxlength ? `maxlength="${c.maxlength}"` : ""}><input type="hidden" name="${esc(c.id)}Lat" value="${esc(la)}"><input type="hidden" name="${esc(c.id)}Lng" value="${esc(ln)}">${ro ? "" : `<button type="button" class="btn btn-secundario btn-chico" data-ubicar="${esc(c.id)}" title="Ubicar en el mapa">${icon("search")}<span>Mapa</span></button>`}<small class="ubicacion-estado" data-ubic-estado="${esc(c.id)}">${la !== "" && ln !== "" ? "Ubicada en el mapa" : ""}</small></div>`;
+    }
     case "imagen":
       return `<div class="campo-imagen" data-imagen="${esc(c.id)}"><input type="hidden" name="${esc(c.id)}" value="${esc(valor)}"></div>`;
     case "busqueda":
@@ -173,6 +179,23 @@ export function renderFormulario(contenedor, def, ctx, valores = {}, { soloLectu
     const caja = form.querySelector(`[data-busqueda="${c.id}"]`);
     conectarBusqueda(caja, c, ctx, estadoValores, () => { actualizarVisibles(); alCambiar?.(c.id, api.valores(), api); });
   }
+  // Ubicaciones (mapa)
+  for (const c of def.campos.filter((x) => x.tipo === "ubicacion")) {
+    form.querySelector(`[data-ubicar="${c.id}"]`)?.addEventListener("click", async () => {
+      const { elegirUbicacion } = await import("./mapas.js");
+      const txt = form.querySelector(`[name="${c.id}"]`);
+      const la = form.querySelector(`[name="${c.id}Lat"]`);
+      const ln = form.querySelector(`[name="${c.id}Lng"]`);
+      const r = await elegirUbicacion(ctx, { direccion: txt.value, lat: la.value, lng: ln.value, titulo: c.etiqueta });
+      if (!r) return;
+      if (r.direccion && !txt.value.trim()) txt.value = r.direccion;
+      la.value = r.lat;
+      ln.value = r.lng;
+      const est = form.querySelector(`[data-ubic-estado="${c.id}"]`);
+      if (est) est.textContent = "Ubicada en el mapa";
+      alCambiar?.(c.id, api.valores(), api);
+    });
+  }
   // Imágenes
   for (const c of def.campos.filter((x) => x.tipo === "imagen")) {
     const caja = form.querySelector(`[data-imagen="${c.id}"]`);
@@ -186,11 +209,12 @@ export function renderFormulario(contenedor, def, ctx, valores = {}, { soloLectu
         modulo: c.imagen?.modulo || def.modulo,
         id: oculto.value,
         titulo: c.etiqueta,
-        formato: c.imagen?.formato || "jpeg",
-        maxAncho: c.imagen?.maxAncho || 1200,
-        maxAlto: c.imagen?.maxAlto || 1200,
+        formato: c.imagen?.formato === "png" ? "png" : "auto",
+        marcaAgua: Boolean(c.imagen?.marcaAgua),
+        maxAncho: c.imagen?.maxAncho || 0,
+        maxAlto: c.imagen?.maxAlto || 0,
         soloLectura: soloLectura || c.soloLectura,
-        alCambiar: (id) => { oculto.value = id; alCambiar?.(c.id, api.valores(), api); },
+        alCambiar: (id, info) => { oculto.value = id; c.imagen?.alCambiar?.(id, info, api); alCambiar?.(c.id, api.valores(), api); },
       })
     );
   }
@@ -216,6 +240,12 @@ export function renderFormulario(contenedor, def, ctx, valores = {}, { soloLectu
         if (!c.id || c.tipo === "titulo") continue;
         const v = leerValor(form, c);
         if (v !== undefined) out[c.id] = v;
+        if (c.tipo === "ubicacion") {
+          for (const k of ["Lat", "Lng"]) {
+            const h = form.querySelector(`[name="${c.id}${k}"]`);
+            if (h) out[`${c.id}${k}`] = h.value === "" ? null : Number(h.value);
+          }
+        }
       }
       return out;
     },
