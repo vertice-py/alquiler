@@ -4,6 +4,7 @@ import { ESTADOS_RESERVA } from "../reservas/servicio.js";
 import { aplicarCobroAReserva, validarCobro, debeFacturar, aplicarGarantia, devolverGarantia, disponibleGarantia, cierreCaja } from "./servicio.js";
 import { siguienteNumero } from "../../nucleo/numeracion.js";
 import { hoyISO, uid, fmtGs } from "../../nucleo/utils.js";
+import { dispararEvento } from "../plataforma/eventos.js";
 
 const R = (ctx, col) => ctx.rutaEmpresa(col);
 // Estado visible en "Mi reserva" del catálogo web (sin datos personales).
@@ -115,6 +116,9 @@ export async function registrarCobro(ctx, datos, reserva, { garantia = null } = 
 export async function cobrar(ctx, datos, reserva) {
   const { ops, cobro, aviso } = await registrarCobro(ctx, datos, reserva);
   await ctx.db.escribir(ops, { modulo: "caja", accion: "cobro", resumen: `${cobro.numero} · ${reserva?.numero || ""} · ${datos.concepto} ${fmtGs(cobro.monto)}` });
+  dispararEvento(ctx, "cobro.registrado", { numero: cobro.numero, reserva: reserva?.numero || "", concepto: datos.concepto, monto: cobro.monto, medio: cobro.medio || datos.medio || "", clienteNombre: reserva?.clienteNombre || "" });
+  const fac = ops.find((o) => /\/facturas$/.test(o.ruta) && o.doc?.numero);
+  if (fac) dispararEvento(ctx, "factura.emitida", { numero: fac.doc.numero, fecha: fac.doc.fecha || "", razonSocial: fac.doc.razonSocial || "", total: fac.doc.totales?.total ?? fac.doc.total ?? null, iva10: fac.doc.totales?.iva10 ?? null, origen: "caja" });
   return { cobro, aviso };
 }
 
