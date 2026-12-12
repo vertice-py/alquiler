@@ -86,6 +86,8 @@ function htmlControl(ctx, def, c, v, valores, soloLectura) {
       return `<input type="tel" inputmode="tel" autocomplete="off" ${comunes} value="${esc(valor)}">`;
     case "email":
       return `<input type="email" autocomplete="off" ${comunes} value="${esc(valor)}">`;
+    case "colorHex":
+      return `<input type="color" ${comunes} value="${esc(/^#[0-9a-f]{6}$/i.test(valor) ? valor : c.defecto || "#000000")}">`;
     case "color":
       return `<input type="text" list="dl_colores" ${comunes} value="${esc(valor)}">`;
     case "ci":
