@@ -271,9 +271,9 @@ export const SESION_DEFECTO = { inactividadMin: 30, avisoSeg: 60, maxHoras: 12 }
 // Google Maps (clave de navegador, restringida por referente HTTP a https://vertice-py.github.io/*).
 export const MAPAS_DEFECTO = { activo: false, clave: "", centro: { lat: -25.2865, lng: -57.647 }, zoom: 13 };
 // Inteligencia artificial (Gemini mediante Firebase AI Logic: sin clave en el navegador).
-export const IA_DEFECTO = { activa: false, modelo: "gemini-3.5-flash", temperatura: 0.4 };
+export const IA_DEFECTO = { activa: false, modelo: "gemini-3.5-flash-lite", temperatura: 0.4 };
 // Google retiró los modelos 1.x y 2.x para proyectos nuevos: si quedó guardado uno de ésos se usa el vigente.
-export const modeloGeminiVigente = (m) => (!m || /^gemini-[12][.-]/.test(String(m).trim()) ? "gemini-3.5-flash" : String(m).trim());
+export const modeloGeminiVigente = (m) => (!m || /^gemini-[12][.-]/.test(String(m).trim()) ? "gemini-3.5-flash-lite" : String(m).trim());
 
 export const PARAMETROS_DEFECTO = {
   general: GENERAL_DEFECTO,
