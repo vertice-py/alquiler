@@ -6,7 +6,7 @@ import { esc, fmtGs, fmtFechaHora } from "../../nucleo/utils.js";
 import { configMapas, mapasActivos, cargarMaps, enlaceMaps } from "../../nucleo/mapas.js";
 import { configSifen } from "../../nucleo/sifen.js";
 import { FORM_IA, FORM_MAPAS, FORM_INTEGRACION, FORM_EXPORTAR_VERTICE } from "./formulario.js";
-import { configIA, iaDisponible, preguntar } from "./ia.js";
+import { configIA, iaDisponible, preguntar, ultimoModeloIA } from "./ia.js";
 import { modeloGeminiVigente } from "../../config.js";
 import { EVENTOS, validarIntegracion, paqueteVentasVertice } from "./servicio.js";
 import { ejecutarIntegracion, olvidarIntegraciones } from "./eventos.js";
@@ -57,8 +57,10 @@ export default {
     }));
     cont.querySelector("[data-probar-ia]").addEventListener("click", (ev) => conBoton(ev, async () => {
       if (!iaDisponible(ctx)) throw new Error(ctx.modo === "local" ? "Gemini no funciona en modo local." : "Activá Gemini y guardá primero.");
-      const r = await preguntar(ctx, "Respondé sólo: «Gemini conectado» y una frase corta de bienvenida para una tienda de vestidos de fiesta.");
-      toast(r.slice(0, 200), "ok", 8000);
+      const inicio = Date.now();
+      const r = await preguntar(ctx, "Prueba de conexión: escribí una frase corta de bienvenida para los clientes de la tienda.");
+      const seg = ((Date.now() - inicio) / 1000).toFixed(1);
+      toast(`Gemini conectado (${ultimoModeloIA() || "?"}, ${seg} s): ${r.slice(0, 160)}`, "ok", 9000);
     }));
 
     // ---- Google Maps ----
